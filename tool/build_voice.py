@@ -15,7 +15,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
 import numpy as np
 
@@ -107,35 +107,41 @@ def heard(folder, numbers):
     return letters, frames, np.concatenate(loudness), starts
 
 
-def index(folder, target):
+def index_surah(folder, surah):
     from align_tafsir import align
 
-    clips, report = {}, []
-    for surah in range(1, 115):
-        numbers = [i for i, f in enumerate(FILES) if f['surah'] == surah]
-        letters, frames, loudness, starts = heard(folder, numbers)
-        tafsir = json.loads((ROOT / f'assets/content/tafsir_ur/{surah}.json').read_text())
-        entries = tafsir['entries']
-        # The app looks an ayah up by these.
-        for ayah, entry in enumerate(tafsir['index'], 1):
-            assert entry is None or [n for n, e in enumerate(entries) if e['from'] <= ayah <= e['to']] == [entry]
-        found = align([e['blocks'] for e in entries], letters, frames, loudness)
-        rows = clips[surah] = []
-        for entry, item in zip(entries, found):
-            report.append([surah, entry['from'], entry['to'], item])
-            if item is None:
-                continue
-            row = [entry['from'], entry['to']]
-            for number, start in zip(numbers, starts):
-                file, begin = FILES[number], start * FRAME
-                first = file['start'] + int(max(0, item[0] - begin) * file['rate'])
-                last = file['start'] + int((item[1] - begin) * file['rate']) - 1
-                last = min(last, file['size'] - 1)
-                if last - first > file['rate'] / 2:
-                    row += [number, first, last]
-            assert len(row) > 2, (surah, entry['from'])
-            rows.append(row)
-        print(surah, len(rows), 'of', len(entries), flush=True)
+    numbers = [i for i, f in enumerate(FILES) if f['surah'] == surah]
+    letters, frames, loudness, starts = heard(folder, numbers)
+    tafsir = json.loads((ROOT / f'assets/content/tafsir_ur/{surah}.json').read_text())
+    entries = tafsir['entries']
+    # The app looks an ayah up by these.
+    for ayah, entry in enumerate(tafsir['index'], 1):
+        assert entry is None or [n for n, e in enumerate(entries) if e['from'] <= ayah <= e['to']] == [entry]
+    found = align([e['blocks'] for e in entries], letters, frames, loudness)
+    rows = []
+    for entry, item in zip(entries, found):
+        if item is None:
+            continue
+        row = [entry['from'], entry['to']]
+        for number, start in zip(numbers, starts):
+            file, begin = FILES[number], start * FRAME
+            first = file['start'] + int(max(0, item[0] - begin) * file['rate'])
+            last = file['start'] + int((item[1] - begin) * file['rate']) - 1
+            last = min(last, file['size'] - 1)
+            if last - first > file['rate'] / 2:
+                row += [number, first, last]
+        assert len(row) > 2, (surah, entry['from'])
+        rows.append(row)
+    print(surah, len(rows), 'of', len(entries), flush=True)
+    return rows, [[surah, e['from'], e['to'], item] for e, item in zip(entries, found)]
+
+
+def index(folder, target):
+    # The longest surahs, which come first, take most of the time.
+    with ProcessPoolExecutor(4) as pool:
+        made = list(pool.map(index_surah, [folder] * 114, range(1, 115)))
+    clips = {surah: rows for surah, (rows, _) in enumerate(made, 1)}
+    report = [line for _, lines in made for line in lines]
     tarjumah = json.loads((pathlib.Path(folder) / 'sizes.json').read_text())
     pathlib.Path(target).write_text(json.dumps({
         'files': [[f['url'], f['size'], f['rate']] for f in FILES], 'tafsir': clips, 'tarjumah': tarjumah,

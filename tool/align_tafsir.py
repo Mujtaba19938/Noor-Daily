@@ -1,8 +1,8 @@
 """Finds each passage of the written Sirat al-Jinan in its recording.
 
 The recordings read the text word for word, one or two long files a surah.
-`listen.py` writes down the letters it hears with their times. Matching these
-with the text gives the start and end of every passage.
+`build_voice.py` writes down the letters it hears with their times. Matching
+these with the text gives the start and end of every passage.
 """
 import bisect
 import collections
@@ -21,7 +21,7 @@ for letters, sound in {
     SOUNDS.update(dict.fromkeys(letters, sound))
 SOUNDS.update({c: c for c in 'bptsjckdzrglmn'})
 FRAME = 0.02  # seconds
-EDGE = 45  # letters at each end of a passage that decide where it is cut
+EDGE = 180  # letters at each end of a passage that decide where it is cut
 
 
 def sounds(text):
@@ -125,14 +125,20 @@ def align(passages, letters, frames, loudness):
         edge = min(EDGE, len(text))
         # From a safe match somewhat inside, search outwards for each end.
         i = hits[min(np.searchsorted(hits, edge * .7), len(hits) - 1)]
-        low, high = max(0, mine[i] - 3 * i - 250), min(len(heard), mine[i] + edge)
+        low, high = max(0, mine[i] - 2 * i - 300), min(len(heard), mine[i] + 2 * edge + 100)
         first, fit = opening(text[:edge], heard[low:high])
         first += low
         rest = len(text) - 1 - hits
         i = hits[np.flatnonzero(rest >= edge * .7)[-1]] if (rest >= edge * .7).any() else hits[0]
-        low, high = max(0, mine[i] - edge), min(len(heard), mine[i] + 3 * (len(text) - i) + 250)
+        low, high = max(0, mine[i] - 2 * edge - 100), min(len(heard), mine[i] + 2 * (len(text) - i) + 300)
         last, fit_end = opening(text[-edge:][::-1], heard[low:high][::-1])
         last = max(first, high - 1 - last)
+        # Closing notes, such as which booklet to read, are often left out. The
+        # passage then ends with the last words that were surely read.
+        sure = [z for z in hits if z >= 5 and mine[z - 5] >= 0 and mine[z] - mine[z - 5] == 5]
+        left = len(text) - 1 - sure[-1] if sure else 0
+        if sure and (left >= 25 or fit_end < .65):
+            last = max(first, min(len(heard) - 1, mine[sure[-1]] + (left if left < 15 else 0)))
         result.append([times[min(first, len(times) - 1)], times[last], round(fit, 2),
                        round(fit_end, 2), round(len(hits) / max(1, len(text)), 2)])
     for n, item in enumerate(result):

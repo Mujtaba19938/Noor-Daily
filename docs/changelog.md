@@ -1,3 +1,24 @@
+# Noor Daily 1.3.0
+
+**New**
+- Real people now read the Urdu tarjumah and tafsir, instead of the phone's computer voice. The recordings are from Dawat-e-Islami.
+- Download the voice inside the app: tap "Download the voice" on the home page for your next 30 ayahs. New ones follow as you read.
+- Download whole surahs, or delete them again (Settings, Urdu voice)
+
+**Improved**
+- The bottom bar shows titles under the icons: Home, Progress, Settings
+
+**Good to know**
+- Downloaded ayahs play without internet. Use Wi-Fi for whole surahs, some are over 200 MB.
+- The recording leaves out some closing notes of the tafsir, such as which booklet to read.
+- 65 ayahs have no Kanzul Iman recording, most of them in Surah At-Tur, and Ali 'Imran 47 has no tafsir recording. The app skips those parts.
+- English is still read by your phone's own voice.
+
+**Please test**
+1. Download the voice, turn on airplane mode and play an ayah. Do you hear the tarjumah and the tafsir?
+2. Does each tafsir start and stop at the right place? If not, tell me the surah and ayah.
+3. Lock the phone while it plays. Does it go on to the end?
+
 # Noor Daily 1.2.0
 
 **New**

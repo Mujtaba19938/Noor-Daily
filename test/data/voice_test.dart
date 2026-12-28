@@ -1,7 +1,3 @@
-// Until the Voice workflow has finished and voice_ur.json is in the app.
-@Skip('voice_ur.json is still being made')
-library;
-
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noor_daily/data/content.dart';
