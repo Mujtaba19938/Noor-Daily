@@ -39,7 +39,9 @@ void main() {
     expect(clips.map((c) => c.file).toSet(), hasLength(2));
   });
 
-  test('a passage that is not recorded has no clips', () {
+  test('what is not recorded has no clips', () {
+    expect(voice.tarjumah(place(2, 1), Tarjumah.iman), isNull);
+    expect(voice.tarjumah(place(2, 1), Tarjumah.irfan), isNotNull);
     expect(voice.tafsir(place(114, 1)), isEmpty);
   });
 

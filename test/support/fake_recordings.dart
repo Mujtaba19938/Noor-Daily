@@ -24,7 +24,8 @@ final Map<String, Object?> fakeVoiceJson = {
     ],
   },
   'tarjumah': {
-    for (final name in ['irfan', 'iman']) name: [for (var i = 0; i < 6236; i++) 1000 + i],
+    for (final name in ['irfan', 'iman'])
+      name: [for (var i = 0; i < 6236; i++) i == 7 && name == 'iman' ? 0 : 1000 + i],
   },
 };
 

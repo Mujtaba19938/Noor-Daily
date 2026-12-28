@@ -5,6 +5,7 @@ which bytes of them belong to an ayah. This runs on GitHub (voice.yml), because
 listening to 191 hours takes a day on one machine:
 
     python3 tool/build_voice.py listen 3 40 heard/   one of 40 equal shares
+    python3 tool/build_voice.py sizes heard/         of the tarjumah recordings
     python3 tool/build_voice.py index heard/ assets/content/voice_ur.json
 """
 import json
@@ -12,6 +13,7 @@ import pathlib
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -134,25 +136,37 @@ def index(folder, target):
             assert len(row) > 2, (surah, entry['from'])
             rows.append(row)
         print(surah, len(rows), 'of', len(entries), flush=True)
+    tarjumah = json.loads((pathlib.Path(folder) / 'sizes.json').read_text())
+    pathlib.Path(target).write_text(json.dumps({
+        'files': [[f['url'], f['size'], f['rate']] for f in FILES], 'tafsir': clips, 'tarjumah': tarjumah,
+    }, separators=(',', ':')))
+    (pathlib.Path(folder) / 'report.json').write_text(json.dumps(report))
+
+
+def sizes(folder):
     surahs = json.loads((ROOT / 'assets/content/surahs.json').read_text())
     places = [f"{s['id']:03}{a:03}" for s in surahs for a in range(1, s['ayahs'] + 1)]
 
     def size(url):
-        return request(url, 'HEAD')[1]
+        try:
+            return request(url, 'HEAD')[1]
+        except urllib.error.HTTPError as error:
+            if error.code == 404:
+                return 0  # Not recorded.
+            raise
 
     tarjumah = {}
-    with ThreadPoolExecutor(8) as pool:
+    with ThreadPoolExecutor(12) as pool:
         for name, reader in READERS.items():
             tarjumah[name] = list(pool.map(size, [f'{AYAHS}/{p[:3]}/{reader}{p}.mp3' for p in places]))
-            assert len(tarjumah[name]) == 6236 and min(tarjumah[name]) > 1000, name
-    pathlib.Path(target).write_text(json.dumps({
-        'files': [[f['url'], f['size'], f['rate']] for f in FILES], 'tafsir': clips, 'tarjumah': tarjumah,
-    }, separators=(',', ':')))
-    (pathlib.Path(target).parent / 'voice_report.json').write_text(json.dumps(report))
+            print(name, [p for p, n in zip(places, tarjumah[name]) if n < 5000], 'missing or empty', flush=True)
+    (pathlib.Path(folder) / 'sizes.json').write_text(json.dumps(tarjumah))
 
 
 if __name__ == '__main__':
     if sys.argv[1] == 'listen':
         listen(int(sys.argv[2]), int(sys.argv[3]), sys.argv[4])
+    elif sys.argv[1] == 'sizes':
+        sizes(sys.argv[2])
     else:
         index(*sys.argv[2:])

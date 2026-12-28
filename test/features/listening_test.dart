@@ -175,6 +175,12 @@ void main() {
     expect((await hearAll())[1], '/voice/iman-001002.mp3');
   });
 
+  test('goes on with the tafsir where a tarjumah was not recorded', () async {
+    await setUpWith(const Settings(language: Language.ur, tarjumah: Tarjumah.iman));
+    controller().toggle(7);
+    expect(await hearAll(), ['1:1', '2:1', '/voice/tafsir-002001-0.mp3']);
+  });
+
   test('waits for a recording that is still on its way', () async {
     await setUpWith(const Settings(tarjumahLanguage: Language.ur));
     recordings.waiting = Completer();

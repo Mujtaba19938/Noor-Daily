@@ -48,23 +48,22 @@ class UrduVoice {
   /// file, first byte and last byte of each piece.
   final Map<int, List<List<int>>> _tafsir;
 
-  /// The size of each ayah's recording.
+  /// The size of each ayah's recording, or 0 without one.
   final Map<Tarjumah, List<int>> _tarjumah;
 
   static String _three(int number) => '$number'.padLeft(3, '0');
   static String _key(AyahRef place, int number) => '${_three(place.surah.id)}${_three(number)}';
 
+  /// Null if it wasn't recorded.
   Clip? tarjumah(AyahRef place, Tarjumah tarjumah) {
+    final bytes = _tarjumah[tarjumah]![place.position];
+    if (bytes == 0) return null;
     final key = _key(place, place.number);
-    final reader = _readers[tarjumah]!;
-    return switch (_tarjumah[tarjumah]) {
-      final sizes? => Clip(
-        url: Uri.parse('$_ayahs/${_three(place.surah.id)}/$reader$key.mp3'),
-        file: '${tarjumah.name}-$key.mp3',
-        bytes: sizes[place.position],
-      ),
-      null => null,
-    };
+    return Clip(
+      url: Uri.parse('$_ayahs/${_three(place.surah.id)}/${_readers[tarjumah]!}$key.mp3'),
+      file: '${tarjumah.name}-$key.mp3',
+      bytes: bytes,
+    );
   }
 
   /// The passage that explains [place]; empty if it wasn't recorded.
