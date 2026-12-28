@@ -45,7 +45,10 @@ class QuranText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-    number == null ? text : '$text \u06DD${_arabicDigits(number!)}',
+    [
+      text.replaceAllMapped(_pause, (mark) => '\u00A0${mark[1]}'),
+      if (number != null) '\u06DD${_arabicDigits(number!)}',
+    ].join(' '),
     textDirection: TextDirection.rtl,
     textAlign: TextAlign.center,
     locale: const Locale('ar'),
@@ -57,6 +60,9 @@ class QuranText extends StatelessWidget {
       color: context.colors.text,
     ),
   );
+
+  /// Kept on the line of the word before it.
+  static final _pause = RegExp(' ([\u06D6-\u06DC])');
 
   static String _arabicDigits(int number) =>
       String.fromCharCodes('$number'.codeUnits.map((digit) => digit - 0x30 + 0x660));

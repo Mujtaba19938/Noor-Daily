@@ -144,7 +144,7 @@ void main() {
 
   testWidgets('switching to Urdu turns the app and the reminders', (tester) async {
     final phone = TestPhone(tester);
-    await phone.start(size: const Size(393, 1900));
+    await phone.start(size: const Size(393, 2100));
     await phone.tapTab('Settings');
     await phone.tap(find.text('اردو').last);
     // The heading of the page and the title in the bottom bar.

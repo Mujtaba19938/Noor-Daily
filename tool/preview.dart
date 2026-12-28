@@ -40,11 +40,11 @@ class _Example implements Updates {
   final String? _kind;
 
   @override
-  Future<String> installedVersion() async => '1.4.0';
+  Future<String> installedVersion() async => '1.5.0';
 
   @override
   Future<Update?> find() async =>
-      _kind == null ? null : (version: '1.5.0', bytes: 294000000, link: Uri());
+      _kind == null ? null : (version: '1.6.0', bytes: 294000000, link: Uri());
 
   @override
   Future<void> download(Update update, void Function(double share) onProgress) async {

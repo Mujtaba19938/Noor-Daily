@@ -576,4 +576,11 @@ class StringsUr extends Strings {
 
   @override
   String get lightMode => 'لائٹ موڈ';
+
+  @override
+  String get fullScreen => 'فل اسکرین';
+
+  @override
+  String get fullScreenBody =>
+      'فون کی نیویگیشن بار چھپاتا ہے۔ اسے تھوڑی دیر دیکھنے کے لیے نیچے سے اوپر سوائپ کریں۔';
 }

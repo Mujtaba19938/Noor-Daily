@@ -25,6 +25,9 @@ class TestPhone {
   final recordings = FakeRecordings();
   final updates = FakeUpdates();
   DateTime now = DateTime(2027, 1, 5, 7);
+
+  /// What the app last asked of the phone; null if it never did.
+  bool? fullScreen;
   late Store store;
 
   Future<void> start({
@@ -63,6 +66,7 @@ class TestPhone {
           recordingsProvider.overrideWithValue(recordings),
           updatesProvider.overrideWithValue(updates),
           clockProvider.overrideWithValue(() => now),
+          fullScreenProvider.overrideWithValue((on) => fullScreen = on),
         ],
         child: const NoorDailyApp(),
       ),

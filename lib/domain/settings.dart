@@ -17,6 +17,7 @@ class Settings {
     this.onboarded = false,
     this.language = Language.en,
     this.dark = true,
+    this.fullScreen = false,
     this.tarjumah = Tarjumah.irfan,
     this.reminderOn = true,
     this.reminder = const TimeOfDayValue(8, 0),
@@ -40,6 +41,7 @@ class Settings {
       onboarded: flag('onboarded', otherwise: fallback.onboarded),
       language: Language.values.asNameMap()[json['language']] ?? fallback.language,
       dark: flag('dark', otherwise: fallback.dark),
+      fullScreen: flag('fullScreen', otherwise: fallback.fullScreen),
       // Absent in version 1.0.0, where they followed the language of the app.
       tarjumahLanguage: Language.values.asNameMap()[json['tarjumahLanguage']],
       tafsirLanguage: Language.values.asNameMap()[json['tafsirLanguage']],
@@ -60,6 +62,9 @@ class Settings {
 
   /// The dark mode, or else the light one.
   final bool dark;
+
+  /// Hides the navigation bar of the phone.
+  final bool fullScreen;
 
   /// Of the tarjumahs, and of the translation of a hadith.
   final Language tarjumahLanguage;
@@ -84,6 +89,7 @@ class Settings {
     'onboarded': onboarded,
     'language': language.name,
     'dark': dark,
+    'fullScreen': fullScreen,
     'tarjumahLanguage': tarjumahLanguage.name,
     'tafsirLanguage': tafsirLanguage.name,
     'tarjumah': tarjumah.name,
@@ -99,6 +105,7 @@ class Settings {
     bool? onboarded,
     Language? language,
     bool? dark,
+    bool? fullScreen,
     Language? tarjumahLanguage,
     Language? tafsirLanguage,
     Tarjumah? tarjumah,
@@ -112,6 +119,7 @@ class Settings {
     onboarded: onboarded ?? this.onboarded,
     language: language ?? this.language,
     dark: dark ?? this.dark,
+    fullScreen: fullScreen ?? this.fullScreen,
     tarjumahLanguage: tarjumahLanguage ?? this.tarjumahLanguage,
     tafsirLanguage: tafsirLanguage ?? this.tafsirLanguage,
     tarjumah: tarjumah ?? this.tarjumah,

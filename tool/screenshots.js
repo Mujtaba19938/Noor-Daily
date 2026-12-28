@@ -57,6 +57,7 @@ const words = {
     add('19-reading-urdu', 'ur', {}, [['tap', words.ur.read]]);
     add('20-progress-urdu', 'ur', {}, [['tap', words.ur.progress]]);
     add('21-settings-urdu', 'ur', {}, [['tap', words.ur.settings], ['scroll', 620]]);
+    add('22-settings-appearance-urdu', 'ur', {}, [['tap', words.ur.settings], ['scroll', 5000]]);
   }
   // Seen before a mode can be chosen.
   jobs.push({ name: 'dark/00-welcome', mode: 'dark', language: 'en', steps: [], settings: { onboarded: false } });

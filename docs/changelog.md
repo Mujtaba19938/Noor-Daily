@@ -1,3 +1,23 @@
+# Noor Daily 1.5.0
+
+**New**
+- Full screen is now your choice: Settings, Full screen. On hides your phone's navigation bar, off keeps it as in other apps.
+
+**Fixed**
+- The small pause marks of the Quran stand close to their own word, no longer up against the line above
+- A pause mark no longer lands alone at the start of the next line
+
+**Good to know**
+- Full screen is off after this update. If you liked the navigation bar hidden, turn it on once; the app remembers it.
+- In full screen, swipe up from the bottom to see the phone's buttons for a moment.
+- If you have 1.4.0, this update downloads inside the app. The first time, Android asks you to allow Noor Daily to install apps.
+
+**Please test**
+1. Update from 1.4.0 inside the app. Does it download and install without a browser?
+2. With Full screen off, is the app's bottom bar clear of your phone's buttons?
+3. Turn Full screen on, leave the app and come back. Is the phone's bar still hidden?
+4. Read a long ayah, such as Ayat al-Kursi. Are the pause marks easy to follow?
+
 # Noor Daily 1.4.0
 
 **New**

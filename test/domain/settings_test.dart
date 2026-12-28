@@ -11,6 +11,7 @@ void main() {
       tafsirLanguage: Language.ur,
       reminder: TimeOfDayValue(5, 7),
       nudgeOn: false,
+      fullScreen: true,
       arabicScale: 1.3,
     );
     expect(Settings.fromJson(settings.toJson()).toJson(), settings.toJson());

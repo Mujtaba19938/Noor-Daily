@@ -89,3 +89,7 @@ Taken in a browser at the size of a phone.
 ## Settings urdu
 
 <img src="dark/21-settings-urdu.jpg" width="260" alt="settings-urdu, dark"> <img src="light/21-settings-urdu.jpg" width="260" alt="settings-urdu, light">
+
+## Settings appearance urdu
+
+<img src="dark/22-settings-appearance-urdu.jpg" width="260" alt="settings-appearance-urdu, dark"> <img src="light/22-settings-appearance-urdu.jpg" width="260" alt="settings-appearance-urdu, light">

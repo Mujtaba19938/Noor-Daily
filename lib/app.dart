@@ -36,11 +36,14 @@ class _NoorDailyAppState extends ConsumerState<NoorDailyApp> {
         if (opened && mounted) _openReading();
       }),
     );
+    _applyFullScreen();
     unawaited(ref.read(reminderServiceProvider).refresh());
     // Not while the first page is being built.
     unawaited(Future(_checkForUpdate));
     unawaited(Future(_keepVoice));
   }
+
+  void _applyFullScreen() => ref.read(fullScreenProvider)(ref.read(settingsProvider).fullScreen);
 
   Future<void> _checkForUpdate() async {
     if (!mounted || !ref.read(settingsProvider).onboarded) return;
@@ -62,6 +65,8 @@ class _NoorDailyAppState extends ConsumerState<NoorDailyApp> {
 
   /// The day, the permissions or the time zone may have changed meanwhile.
   void _refresh() {
+    // Android may have made a new window, which has the bar again.
+    _applyFullScreen();
     unawaited(ref.read(progressProvider.notifier).refresh());
     ref.invalidate(reminderAccessProvider);
     unawaited(ref.read(reminderServiceProvider).refresh());
@@ -85,18 +90,19 @@ class _NoorDailyAppState extends ConsumerState<NoorDailyApp> {
   Widget build(BuildContext context) {
     ref
       ..listen(progressProvider, (_, _) => _changed())
-      ..listen(settingsProvider, (_, _) => _changed());
-    final (language, onboarded, dark) = ref.watch(
-      settingsProvider.select((s) => (s.language, s.onboarded, s.dark)),
+      ..listen(settingsProvider, (_, _) => _changed())
+      ..listen(settingsProvider.select((s) => s.fullScreen), (_, _) => _applyFullScreen());
+    final (language, onboarded, dark, fullScreen) = ref.watch(
+      settingsProvider.select((s) => (s.language, s.onboarded, s.dark, s.fullScreen)),
     );
     return AnnotatedRegion(
       value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
         statusBarColor: Colors.transparent,
-        // MainActivity hides this bar. When it is swiped in, it must not be a
-        // strip of another colour.
+        // When this bar is hidden and swiped in, it must not be a strip of
+        // another colour. When it stays, Android keeps it readable.
         systemNavigationBarColor: Colors.transparent,
         systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
-        systemNavigationBarContrastEnforced: false,
+        systemNavigationBarContrastEnforced: !fullScreen,
       ),
       child: MaterialApp(
         navigatorKey: _navigator,

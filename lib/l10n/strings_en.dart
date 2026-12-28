@@ -589,4 +589,11 @@ class StringsEn extends Strings {
 
   @override
   String get lightMode => 'Light mode';
+
+  @override
+  String get fullScreen => 'Full screen';
+
+  @override
+  String get fullScreenBody =>
+      'Hides your phone\'s navigation bar. Swipe up from the bottom to see it for a moment.';
 }

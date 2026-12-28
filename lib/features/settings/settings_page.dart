@@ -109,6 +109,13 @@ class SettingsPage extends ConsumerWidget {
             selected: settings.dark,
             onSelected: (dark) => changeMode(context, ref, dark: dark),
           ),
+          SwitchRow(
+            title: strings.fullScreen,
+            body: strings.fullScreenBody,
+            icon: Icons.fullscreen_rounded,
+            value: settings.fullScreen,
+            onChanged: (on) => controller.change((s) => s.copyWith(fullScreen: on)),
+          ),
         ]),
         SectionTitle(strings.about),
         _SettingsCard([

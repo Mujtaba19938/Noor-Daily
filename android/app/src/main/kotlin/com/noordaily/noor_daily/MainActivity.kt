@@ -14,6 +14,9 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 
 class MainActivity : AudioServiceActivity() {
+    /** The reader's choice in the settings. */
+    private var fullScreen = false
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.noordaily.app/phone")
@@ -29,6 +32,11 @@ class MainActivity : AudioServiceActivity() {
                     "recordingsFolder" -> result.success("${noBackupFilesDir.path}/voice")
                     "updatesFolder" -> result.success("${cacheDir.path}/updates")
                     "install" -> install(call.arguments as String, result)
+                    "fullScreen" -> {
+                        fullScreen = call.arguments as Boolean
+                        showNavigationBar(!fullScreen)
+                        result.success(null)
+                    }
                     "keepScreenOn" -> {
                         keepScreenOn(call.arguments as Boolean)
                         result.success(null)
@@ -41,14 +49,15 @@ class MainActivity : AudioServiceActivity() {
     // Android shows the bar again after a dialog, the keyboard or another app.
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) hideNavigationBar()
+        if (hasFocus && fullScreen) showNavigationBar(false)
     }
 
-    /** Swiping up from the bottom shows the phone's buttons for a moment. */
-    private fun hideNavigationBar() {
+    /** While it is hidden, swiping up from the bottom shows it for a moment. */
+    private fun showNavigationBar(show: Boolean) {
         WindowCompat.getInsetsController(window, window.decorView).apply {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            hide(WindowInsetsCompat.Type.navigationBars())
+            val bar = WindowInsetsCompat.Type.navigationBars()
+            if (show) show(bar) else hide(bar)
         }
     }
 

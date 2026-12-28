@@ -1088,6 +1088,18 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Light mode'**
   String get lightMode;
+
+  /// No description provided for @fullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get fullScreen;
+
+  /// No description provided for @fullScreenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hides your phone\'s navigation bar. Swipe up from the bottom to see it for a moment.'**
+  String get fullScreenBody;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

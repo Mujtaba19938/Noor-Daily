@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -38,11 +40,15 @@ Future<void> main() async {
           onPhone ? StoredRecordings(PhoneNarrator.recordingsFolder) : NoRecordings(),
         ),
         updatesProvider.overrideWithValue(onPhone ? GitHubUpdates() : NoUpdates()),
+        if (onPhone) fullScreenProvider.overrideWithValue(_fullScreen),
       ],
       child: const NoorDailyApp(),
     ),
   );
 }
+
+void _fullScreen(bool on) =>
+    unawaited(const MethodChannel('com.noordaily.app/phone').invokeMethod<void>('fullScreen', on));
 
 Stream<LicenseEntry> _fontLicences() async* {
   for (final font in ['amiri', 'amiriquran', 'notonastaliqurdu', 'notosans', 'urbanist']) {

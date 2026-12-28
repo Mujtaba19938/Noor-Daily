@@ -22,6 +22,9 @@ final reminderGatewayProvider = Provider<ReminderGateway>((_) => throw Unimpleme
 final narratorProvider = Provider<Narrator>((_) => throw UnimplementedError());
 final recordingsProvider = Provider<Recordings>((_) => throw UnimplementedError());
 final updatesProvider = Provider<Updates>((_) => throw UnimplementedError());
+
+/// Hides or shows the navigation bar of the phone. Nothing to do elsewhere.
+final fullScreenProvider = Provider<void Function(bool on)>((_) => (_) {});
 final clockProvider = Provider<DateTime Function()>((_) => DateTime.now);
 final contentProvider = Provider<Content>((_) => Content(rootBundle));
 
