@@ -407,8 +407,7 @@ class StringsEn extends Strings {
   String get sourcesRecitation => 'Recitation';
 
   @override
-  String get sourcesRecitationBody =>
-      'Mishary Rashid Alafasy, from EveryAyah.com. The tarjumah and tafsir are read by your phone’s own voice, which leaves out Quran phrases and book references.';
+  String get sourcesRecitationBody => 'Mishary Rashid Alafasy, from EveryAyah.com.';
 
   @override
   String get listeningChannel => 'Listening';
@@ -452,4 +451,95 @@ class StringsEn extends Strings {
 
   @override
   String get updateLater => 'Later';
+
+  @override
+  String get notDownloaded =>
+      'This recording could not be downloaded. Is there internet? Then press play again.';
+
+  @override
+  String get gettingRecording => 'Downloading the recording…';
+
+  @override
+  String get voice => 'Urdu voice';
+
+  @override
+  String get voiceBody =>
+      'Real people read the Urdu tarjumah and tafsir, instead of the phone’s own voice. The recordings are from Dawat-e-Islami.';
+
+  @override
+  String get voiceOffer => 'Listen in a real voice';
+
+  @override
+  String voiceOfferBody(String size) {
+    return 'People read the Urdu tarjumah and tafsir. Download it for your next 30 ayahs ($size). New ones follow as you read.';
+  }
+
+  @override
+  String get voiceDownload => 'Download the voice';
+
+  @override
+  String get voiceLater => 'Not now';
+
+  @override
+  String get voiceNext => 'My next 30 ayahs';
+
+  @override
+  String get voiceNextBody => 'Always ready, even without internet';
+
+  @override
+  String get voiceSurahs => 'Whole surahs';
+
+  @override
+  String get voiceSurahsBody => 'To listen without internet. Best on Wi-Fi.';
+
+  @override
+  String get voiceUnused =>
+      'Your tarjumah and tafsir are both set to English. Choose Urdu for one of them in the settings to use this voice.';
+
+  @override
+  String get voiceReady => 'Downloaded';
+
+  @override
+  String get voiceWaiting => 'Waiting';
+
+  @override
+  String voiceProgress(String done, String total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get voiceFailed =>
+      'The download stopped. Is there internet, and enough space? What was downloaded is kept.';
+
+  @override
+  String get voiceDelete => 'Delete';
+
+  @override
+  String get voiceDeleteAll => 'Delete all downloads';
+
+  @override
+  String voiceDeleteAsk(String name) {
+    return 'Delete the recordings of $name?';
+  }
+
+  @override
+  String get voiceDeleteAllAsk => 'Delete all downloaded recordings?';
+
+  @override
+  String get download => 'Download';
+
+  @override
+  String megabytes(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String get voiceNone => 'Not downloaded yet';
+
+  @override
+  String get sourcesVoiceBody =>
+      'Urdu: the recordings of Kanzul Irfan, Kanzul Iman and Sirat al-Jinan on the Dawat-e-Islami website. English: your phone’s own voice, which leaves out Quran phrases and book references.';
+
+  @override
+  String get sourcesVoice => 'Tarjumah and tafsir read aloud';
 }

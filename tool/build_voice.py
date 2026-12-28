@@ -112,14 +112,18 @@ def index(folder, target):
     for surah in range(1, 115):
         numbers = [i for i, f in enumerate(FILES) if f['surah'] == surah]
         letters, frames, loudness, starts = heard(folder, numbers)
-        entries = json.loads((ROOT / f'assets/content/tafsir_ur/{surah}.json').read_text())['entries']
+        tafsir = json.loads((ROOT / f'assets/content/tafsir_ur/{surah}.json').read_text())
+        entries = tafsir['entries']
+        # The app looks an ayah up by these.
+        for ayah, entry in enumerate(tafsir['index'], 1):
+            assert entry is None or [n for n, e in enumerate(entries) if e['from'] <= ayah <= e['to']] == [entry]
         found = align([e['blocks'] for e in entries], letters, frames, loudness)
         rows = clips[surah] = []
         for entry, item in zip(entries, found):
             report.append([surah, entry['from'], entry['to'], item])
             if item is None:
                 continue
-            row = [entry['from']]
+            row = [entry['from'], entry['to']]
             for number, start in zip(numbers, starts):
                 file, begin = FILES[number], start * FRAME
                 first = file['start'] + int(max(0, item[0] - begin) * file['rate'])
@@ -127,7 +131,7 @@ def index(folder, target):
                 last = min(last, file['size'] - 1)
                 if last - first > file['rate'] / 2:
                     row += [number, first, last]
-            assert len(row) > 1, (surah, entry['from'])
+            assert len(row) > 2, (surah, entry['from'])
             rows.append(row)
         print(surah, len(rows), 'of', len(entries), flush=True)
     surahs = json.loads((ROOT / 'assets/content/surahs.json').read_text())

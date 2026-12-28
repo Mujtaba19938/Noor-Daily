@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:noor_daily/data/models.dart';
 import 'package:noor_daily/domain/settings.dart';
+import 'package:noor_daily/domain/voice.dart';
 
 /// Reads the texts stored inside the app.
 class Content {
@@ -20,6 +21,9 @@ class Content {
   Future<SurahIndex> surahs() => _load('$_root/surahs.json', _parseSurahs);
 
   Future<List<Hadith>> hadiths() => _load('$_root/hadith.json', _parseHadiths);
+
+  /// Where the Urdu recordings are.
+  Future<UrduVoice> voice() => _load('$_root/voice_ur.json', _parseVoice);
 
   Future<Ayah> ayah(AyahRef ref) async {
     final id = ref.surah.id;
@@ -59,6 +63,8 @@ Object? _decode(ByteData data) =>
 List<Map<String, Object?>> _maps(Object? json) => (json! as List).cast<Map<String, Object?>>();
 
 SurahIndex _parseSurahs(ByteData data) => SurahIndex.fromJson(_decode(data)! as List);
+
+UrduVoice _parseVoice(ByteData data) => UrduVoice.fromJson(_decode(data)! as Map<String, Object?>);
 
 List<Hadith> _parseHadiths(ByteData data) => [
   for (final json in _maps(_decode(data))) Hadith.fromJson(json),

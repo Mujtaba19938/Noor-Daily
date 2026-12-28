@@ -786,7 +786,7 @@ abstract class Strings {
   /// No description provided for @sourcesRecitationBody.
   ///
   /// In en, this message translates to:
-  /// **'Mishary Rashid Alafasy, from EveryAyah.com. The tarjumah and tafsir are read by your phone’s own voice, which leaves out Quran phrases and book references.'**
+  /// **'Mishary Rashid Alafasy, from EveryAyah.com.'**
   String get sourcesRecitationBody;
 
   /// No description provided for @listeningChannel.
@@ -854,6 +854,162 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Later'**
   String get updateLater;
+
+  /// No description provided for @notDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'This recording could not be downloaded. Is there internet? Then press play again.'**
+  String get notDownloaded;
+
+  /// No description provided for @gettingRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the recording…'**
+  String get gettingRecording;
+
+  /// No description provided for @voice.
+  ///
+  /// In en, this message translates to:
+  /// **'Urdu voice'**
+  String get voice;
+
+  /// No description provided for @voiceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Real people read the Urdu tarjumah and tafsir, instead of the phone’s own voice. The recordings are from Dawat-e-Islami.'**
+  String get voiceBody;
+
+  /// No description provided for @voiceOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen in a real voice'**
+  String get voiceOffer;
+
+  /// No description provided for @voiceOfferBody.
+  ///
+  /// In en, this message translates to:
+  /// **'People read the Urdu tarjumah and tafsir. Download it for your next 30 ayahs ({size}). New ones follow as you read.'**
+  String voiceOfferBody(String size);
+
+  /// No description provided for @voiceDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the voice'**
+  String get voiceDownload;
+
+  /// No description provided for @voiceLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get voiceLater;
+
+  /// No description provided for @voiceNext.
+  ///
+  /// In en, this message translates to:
+  /// **'My next 30 ayahs'**
+  String get voiceNext;
+
+  /// No description provided for @voiceNextBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Always ready, even without internet'**
+  String get voiceNextBody;
+
+  /// No description provided for @voiceSurahs.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole surahs'**
+  String get voiceSurahs;
+
+  /// No description provided for @voiceSurahsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To listen without internet. Best on Wi-Fi.'**
+  String get voiceSurahsBody;
+
+  /// No description provided for @voiceUnused.
+  ///
+  /// In en, this message translates to:
+  /// **'Your tarjumah and tafsir are both set to English. Choose Urdu for one of them in the settings to use this voice.'**
+  String get voiceUnused;
+
+  /// No description provided for @voiceReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded'**
+  String get voiceReady;
+
+  /// No description provided for @voiceWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get voiceWaiting;
+
+  /// No description provided for @voiceProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String voiceProgress(String done, String total);
+
+  /// No description provided for @voiceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The download stopped. Is there internet, and enough space? What was downloaded is kept.'**
+  String get voiceFailed;
+
+  /// No description provided for @voiceDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get voiceDelete;
+
+  /// No description provided for @voiceDeleteAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all downloads'**
+  String get voiceDeleteAll;
+
+  /// No description provided for @voiceDeleteAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the recordings of {name}?'**
+  String voiceDeleteAsk(String name);
+
+  /// No description provided for @voiceDeleteAllAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all downloaded recordings?'**
+  String get voiceDeleteAllAsk;
+
+  /// No description provided for @download.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get download;
+
+  /// No description provided for @megabytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB'**
+  String megabytes(String size);
+
+  /// No description provided for @voiceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not downloaded yet'**
+  String get voiceNone;
+
+  /// No description provided for @sourcesVoiceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Urdu: the recordings of Kanzul Irfan, Kanzul Iman and Sirat al-Jinan on the Dawat-e-Islami website. English: your phone’s own voice, which leaves out Quran phrases and book references.'**
+  String get sourcesVoiceBody;
+
+  /// No description provided for @sourcesVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Tarjumah and tafsir read aloud'**
+  String get sourcesVoice;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

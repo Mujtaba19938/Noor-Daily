@@ -229,7 +229,7 @@
   "voiceSettings": "Voice settings",
   "noSound": "This could not be played. Press play to try again.",
   "sourcesRecitation": "Recitation",
-  "sourcesRecitationBody": "Mishary Rashid Alafasy, from EveryAyah.com. The tarjumah and tafsir are read by your phone’s own voice, which leaves out Quran phrases and book references.",
+  "sourcesRecitationBody": "Mishary Rashid Alafasy, from EveryAyah.com.",
   "listeningChannel": "Listening",
   "checkForUpdates": "Check for updates",
   "checkingForUpdates": "Checking…",
@@ -275,5 +275,62 @@
     }
   },
   "updateNow": "Download update",
-  "updateLater": "Later"
+  "updateLater": "Later",
+  "notDownloaded": "This recording could not be downloaded. Is there internet? Then press play again.",
+  "gettingRecording": "Downloading the recording…",
+  "voice": "Urdu voice",
+  "voiceBody": "Real people read the Urdu tarjumah and tafsir, instead of the phone’s own voice. The recordings are from Dawat-e-Islami.",
+  "voiceOffer": "Listen in a real voice",
+  "voiceOfferBody": "People read the Urdu tarjumah and tafsir. Download it for your next 30 ayahs ({size}). New ones follow as you read.",
+  "@voiceOfferBody": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceDownload": "Download the voice",
+  "voiceLater": "Not now",
+  "voiceNext": "My next 30 ayahs",
+  "voiceNextBody": "Always ready, even without internet",
+  "voiceSurahs": "Whole surahs",
+  "voiceSurahsBody": "To listen without internet. Best on Wi-Fi.",
+  "voiceUnused": "Your tarjumah and tafsir are both set to English. Choose Urdu for one of them in the settings to use this voice.",
+  "voiceReady": "Downloaded",
+  "voiceWaiting": "Waiting",
+  "voiceProgress": "{done} of {total}",
+  "@voiceProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceFailed": "The download stopped. Is there internet, and enough space? What was downloaded is kept.",
+  "voiceDelete": "Delete",
+  "voiceDeleteAll": "Delete all downloads",
+  "voiceDeleteAsk": "Delete the recordings of {name}?",
+  "@voiceDeleteAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceDeleteAllAsk": "Delete all downloaded recordings?",
+  "download": "Download",
+  "megabytes": "{size} MB",
+  "@megabytes": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceNone": "Not downloaded yet",
+  "sourcesVoiceBody": "Urdu: the recordings of Kanzul Irfan, Kanzul Iman and Sirat al-Jinan on the Dawat-e-Islami website. English: your phone’s own voice, which leaves out Quran phrases and book references.",
+  "sourcesVoice": "Tarjumah and tafsir read aloud"
 }

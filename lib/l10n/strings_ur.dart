@@ -395,8 +395,7 @@ class StringsUr extends Strings {
   String get sourcesRecitation => 'تلاوت';
 
   @override
-  String get sourcesRecitationBody =>
-      'مشاری راشد العفاسی، EveryAyah.com سے۔ ترجمہ اور تفسیر آپ کے فون کی اپنی آواز پڑھتی ہے، جو قرآنی الفاظ اور کتابوں کے حوالے چھوڑ دیتی ہے۔';
+  String get sourcesRecitationBody => 'مشاری راشد العفاسی، EveryAyah.com سے۔';
 
   @override
   String get listeningChannel => 'سننا';
@@ -440,4 +439,95 @@ class StringsUr extends Strings {
 
   @override
   String get updateLater => 'بعد میں';
+
+  @override
+  String get notDownloaded =>
+      'یہ ریکارڈنگ ڈاؤن لوڈ نہیں ہو سکی۔ کیا انٹرنیٹ چل رہا ہے؟ پھر دوبارہ چلائیں۔';
+
+  @override
+  String get gettingRecording => 'ریکارڈنگ ڈاؤن لوڈ ہو رہی ہے…';
+
+  @override
+  String get voice => 'اردو آواز';
+
+  @override
+  String get voiceBody =>
+      'اردو ترجمہ اور تفسیر فون کی اپنی آواز کے بجائے حقیقی لوگ پڑھتے ہیں۔ ریکارڈنگز دعوتِ اسلامی کی ہیں۔';
+
+  @override
+  String get voiceOffer => 'حقیقی آواز میں سنیں';
+
+  @override
+  String voiceOfferBody(String size) {
+    return 'اردو ترجمہ اور تفسیر حقیقی لوگوں کی آواز میں۔ اپنی اگلی 30 آیات کے لیے ڈاؤن لوڈ کریں ($size)۔ پڑھنے کے ساتھ ساتھ نئی آتی رہیں گی۔';
+  }
+
+  @override
+  String get voiceDownload => 'آواز ڈاؤن لوڈ کریں';
+
+  @override
+  String get voiceLater => 'ابھی نہیں';
+
+  @override
+  String get voiceNext => 'میری اگلی 30 آیات';
+
+  @override
+  String get voiceNextBody => 'ہمیشہ تیار، انٹرنیٹ کے بغیر بھی';
+
+  @override
+  String get voiceSurahs => 'مکمل سورتیں';
+
+  @override
+  String get voiceSurahsBody => 'انٹرنیٹ کے بغیر سننے کے لیے۔ وائی فائی بہتر ہے۔';
+
+  @override
+  String get voiceUnused =>
+      'آپ کا ترجمہ اور تفسیر دونوں انگریزی میں ہیں۔ یہ آواز سننے کے لیے ترتیبات میں کسی ایک کو اردو کریں۔';
+
+  @override
+  String get voiceReady => 'ڈاؤن لوڈ ہو چکی';
+
+  @override
+  String get voiceWaiting => 'انتظار میں';
+
+  @override
+  String voiceProgress(String done, String total) {
+    return '$total میں سے $done';
+  }
+
+  @override
+  String get voiceFailed =>
+      'ڈاؤن لوڈ رک گیا۔ کیا انٹرنیٹ چل رہا ہے اور جگہ کافی ہے؟ جو ڈاؤن لوڈ ہو چکا وہ محفوظ ہے۔';
+
+  @override
+  String get voiceDelete => 'حذف کریں';
+
+  @override
+  String get voiceDeleteAll => 'تمام ڈاؤن لوڈ حذف کریں';
+
+  @override
+  String voiceDeleteAsk(String name) {
+    return '$name کی ریکارڈنگز حذف کریں؟';
+  }
+
+  @override
+  String get voiceDeleteAllAsk => 'تمام ڈاؤن لوڈ کی ہوئی ریکارڈنگز حذف کریں؟';
+
+  @override
+  String get download => 'ڈاؤن لوڈ کریں';
+
+  @override
+  String megabytes(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String get voiceNone => 'ابھی ڈاؤن لوڈ نہیں ہوئی';
+
+  @override
+  String get sourcesVoiceBody =>
+      'اردو: کنزالعرفان، کنزالایمان اور صراط الجنان کی ریکارڈنگز، دعوتِ اسلامی کی ویب سائٹ سے۔ انگریزی: آپ کے فون کی اپنی آواز، جو قرآنی الفاظ اور کتابوں کے حوالے چھوڑ دیتی ہے۔';
+
+  @override
+  String get sourcesVoice => 'ترجمہ اور تفسیر کی آواز';
 }

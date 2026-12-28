@@ -15,6 +15,9 @@ class SilentNarrator implements Narrator {
       (_sound = Completer()).future;
 
   @override
+  Future<void> play(String path, {Duration from = Duration.zero}) => (_sound = Completer()).future;
+
+  @override
   Future<bool> speak(String text, Language language) async {
     await (_sound = Completer()).future;
     return true;

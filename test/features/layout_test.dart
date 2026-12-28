@@ -61,6 +61,18 @@ void main() {
         phone.now = phone.now.add(const Duration(hours: 1));
         await phone.resume();
         expect(find.text(strings.updateNow), findsOneWidget);
+        phone.recordings.offline = true;
+        await phone.scrollTo(find.text(strings.voiceDownload));
+        await phone.tapText(strings.voiceDownload);
+        expect(find.text(strings.voiceFailed), findsOneWidget);
+        await scrollThrough();
+        phone.recordings.offline = false;
+        await phone.tap(
+          find.byTooltip('${strings.download}: ${FakeContent.index.surahs[1].nameIn(language)}'),
+        );
+        phone.recordings.offline = true;
+        await scrollThrough();
+        await phone.tapTooltip(strings.back);
         await scrollThrough();
         await phone.tapTooltip(strings.progress);
         await scrollThrough();
@@ -83,7 +95,11 @@ void main() {
         await phone.tapTooltip(strings.listen);
         phone.narrator.finish();
         await tester.pumpAndSettle();
-        expect(find.text(strings.voiceSettings), findsOneWidget);
+        // One is recorded, the other is read by the phone.
+        expect(
+          find.text(language == Language.ur ? strings.notDownloaded : strings.voiceSettings),
+          findsOneWidget,
+        );
         for (var i = 0; i < 4; i++) {
           await phone.tapText(strings.markRead);
         }
@@ -108,6 +124,11 @@ void main() {
           await expectLater(tester, meetsGuideline(textContrastGuideline));
         }
       }
+      await phone.scrollTo(find.text(strings.voice));
+      await phone.tapText(strings.voice);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await phone.tapTooltip(strings.back);
       await phone.tapTooltip(strings.home);
       await phone.tapText(strings.startReading);
       await phone.tapTooltip(strings.listen);

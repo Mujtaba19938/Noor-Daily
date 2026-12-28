@@ -29,6 +29,7 @@ class SourcesScreen extends StatelessWidget {
                       (strings.sourcesRecitation, strings.sourcesRecitationBody),
                       (strings.tarjumah, strings.sourcesTarjumahBody),
                       (strings.tafsir, strings.sourcesTafsirBody),
+                      (strings.sourcesVoice, strings.sourcesVoiceBody),
                       (strings.hadith, strings.sourcesHadithBody),
                     ]) ...[
                       GlassCard(

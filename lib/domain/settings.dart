@@ -22,6 +22,7 @@ class Settings {
     this.nudgeOn = true,
     this.nudge = const TimeOfDayValue(21, 0),
     this.arabicScale = 1,
+    this.keepVoice,
     Language? tarjumahLanguage,
     Language? tafsirLanguage,
   }) : tarjumahLanguage = tarjumahLanguage ?? language,
@@ -46,6 +47,7 @@ class Settings {
       nudgeOn: flag('nudgeOn', otherwise: fallback.nudgeOn),
       nudge: time('nudge', fallback.nudge),
       arabicScale: (json['arabicScale'] as num?)?.toDouble() ?? fallback.arabicScale,
+      keepVoice: json['keepVoice'] as bool?,
     );
   }
 
@@ -66,6 +68,13 @@ class Settings {
   final TimeOfDayValue nudge;
   final double arabicScale;
 
+  /// Whether the Urdu recordings of the next ayahs are downloaded in advance;
+  /// null until the reader has decided.
+  final bool? keepVoice;
+
+  /// Whether anything is read aloud in Urdu.
+  bool get listensInUrdu => tarjumahLanguage == Language.ur || tafsirLanguage == Language.ur;
+
   Map<String, Object?> toJson() => {
     'onboarded': onboarded,
     'language': language.name,
@@ -77,6 +86,7 @@ class Settings {
     'nudgeOn': nudgeOn,
     'nudge': nudge.hour * 60 + nudge.minute,
     'arabicScale': arabicScale,
+    'keepVoice': keepVoice,
   };
 
   Settings copyWith({
@@ -90,6 +100,7 @@ class Settings {
     bool? nudgeOn,
     TimeOfDayValue? nudge,
     double? arabicScale,
+    bool? keepVoice,
   }) => Settings(
     onboarded: onboarded ?? this.onboarded,
     language: language ?? this.language,
@@ -101,5 +112,6 @@ class Settings {
     nudgeOn: nudgeOn ?? this.nudgeOn,
     nudge: nudge ?? this.nudge,
     arabicScale: arabicScale ?? this.arabicScale,
+    keepVoice: keepVoice ?? this.keepVoice,
   );
 }

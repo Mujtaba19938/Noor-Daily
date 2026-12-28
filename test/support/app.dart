@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_content.dart';
 import 'fake_narrator.dart';
+import 'fake_recordings.dart';
 import 'fake_reminders.dart';
 import 'fake_updates.dart';
 
@@ -21,6 +22,7 @@ class TestPhone {
   final reminders = FakeReminders();
   final content = FakeContent();
   final narrator = FakeNarrator();
+  final recordings = FakeRecordings();
   final updates = FakeUpdates();
   DateTime now = DateTime(2027, 1, 5, 7);
   late Store store;
@@ -55,6 +57,7 @@ class TestPhone {
           contentProvider.overrideWithValue(content),
           reminderGatewayProvider.overrideWithValue(reminders),
           narratorProvider.overrideWithValue(narrator),
+          recordingsProvider.overrideWithValue(recordings),
           updatesProvider.overrideWithValue(updates),
           clockProvider.overrideWithValue(() => now),
         ],

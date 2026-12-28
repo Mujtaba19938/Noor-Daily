@@ -6,6 +6,7 @@ import 'package:noor_daily/domain/progress.dart';
 import 'package:noor_daily/features/labels.dart';
 import 'package:noor_daily/features/reading/reading_screen.dart';
 import 'package:noor_daily/features/updates/update_views.dart';
+import 'package:noor_daily/features/voice/voice_views.dart';
 import 'package:noor_daily/l10n/strings.dart';
 import 'package:noor_daily/services/reminder_text.dart';
 import 'package:noor_daily/state.dart';
@@ -54,6 +55,7 @@ class HomePage extends ConsumerWidget {
         ),
         const SizedBox(height: 20),
         const UpdateCard(),
+        const VoiceCard(),
         _GoalCard(progress: progress, streak: progress.streakOn(Day.of(now))),
         SectionTitle(strings.todaysAyahs),
         for (final (item, position) in progress.ayahs.indexed) ...[

@@ -79,7 +79,9 @@ class _Status extends ConsumerWidget {
         Icons.voice_over_off_rounded,
         strings.noVoice(languageNames[language]!),
       ),
+      NotDownloaded() => (Icons.cloud_off_rounded, strings.notDownloaded),
       NoSound() => (Icons.error_outline_rounded, strings.noSound),
+      null when now.loading => (Icons.downloading_rounded, strings.gettingRecording),
       null => (now.playing ? Icons.graphic_eq_rounded : Icons.pause_rounded, part),
     };
     final message = Row(

@@ -6,7 +6,9 @@ import 'package:meta/meta.dart';
 import 'package:noor_daily/data/models.dart';
 import 'package:noor_daily/domain/settings.dart';
 import 'package:noor_daily/domain/speech.dart';
+import 'package:noor_daily/domain/voice.dart';
 import 'package:noor_daily/features/labels.dart';
+import 'package:noor_daily/features/voice/voice_library.dart';
 import 'package:noor_daily/l10n/strings.dart';
 import 'package:noor_daily/services/narrator.dart';
 import 'package:noor_daily/state.dart';
@@ -35,9 +37,34 @@ class NoSound extends ListenProblem {
   const new();
 }
 
+/// A recording isn't on the phone, and could not be downloaded.
+class NotDownloaded extends ListenProblem {
+  const new();
+}
+
+/// One sound of a part of an ayah.
+class _Sound {
+  const new(this.play, {this.clip, this.keepsPlace = true});
+
+  /// False without a voice for it.
+  final Future<bool> Function(Duration from) play;
+
+  /// What has to be downloaded first.
+  final Clip? clip;
+
+  /// Whether it can go on in the middle after a pause.
+  final bool keepsPlace;
+}
+
 @immutable
 class Listening {
-  const new({required this.position, required this.part, required this.playing, this.problem});
+  const new({
+    required this.position,
+    required this.part,
+    required this.playing,
+    this.loading = false,
+    this.problem,
+  });
 
   /// The ayah's place in the whole Quran, from 0.
   final int position;
@@ -45,6 +72,9 @@ class Listening {
 
   /// False while paused.
   final bool playing;
+
+  /// Waiting for a recording to be downloaded.
+  final bool loading;
   final ListenProblem? problem;
 }
 
@@ -77,6 +107,7 @@ class ListeningController extends Notifier<Listening?> {
   // The next sound within the current part.
   int _step = 0;
   Duration _from = Duration.zero;
+  bool _keepsPlace = false;
 
   @override
   Listening? build() {
@@ -154,12 +185,14 @@ class ListeningController extends Notifier<Listening?> {
     state = Listening(position: now.position, part: now.part, playing: false, problem: problem);
     final reached = await _narrator.stop();
     if (run != _run) return;
-    _from = now.part == ListenPart.ayah ? reached : Duration.zero;
+    _from = _keepsPlace ? reached : Duration.zero;
+    _keepsPlace = false;
     await _show();
   }
 
   Future<void> _play(int position, ListenPart first) async {
     final run = ++_run;
+    unawaited(_prepare(position, first));
     try {
       for (final part in ListenPart.values.skip(first.index)) {
         state = Listening(position: position, part: part, playing: true);
@@ -168,11 +201,17 @@ class ListeningController extends Notifier<Listening?> {
         await _show();
         while (_step < sounds.length) {
           if (run != _run) return;
-          final voiced = await sounds[_step]();
+          final sound = sounds[_step];
+          if (sound.clip case final clip?) {
+            if (!await _download(clip, run)) return;
+          }
+          _keepsPlace = sound.keepsPlace;
+          final voiced = await sound.play(_from);
           if (run != _run) return;
           if (!voiced) return await _pause(problem: NoVoice(_languageOf(part)));
           _step++;
           _from = Duration.zero;
+          _keepsPlace = false;
         }
         _step = 0;
       }
@@ -183,25 +222,60 @@ class ListeningController extends Notifier<Listening?> {
     }
   }
 
+  /// Downloads what follows while something is still playing.
+  Future<void> _prepare(int position, ListenPart first) async {
+    try {
+      final library = ref.read(voiceLibraryProvider.notifier);
+      for (final part in ListenPart.values.skip(first.index)) {
+        for (final sound in await _sounds(position, part)) {
+          if (sound.clip case final clip?) library.ensure(clip).ignore();
+        }
+      }
+    } on Object {
+      // Playing it will tell.
+    }
+  }
+
+  /// Makes sure that [clip] is on the phone. False if playing must not go on.
+  Future<bool> _download(Clip clip, int run) async {
+    final now = state!;
+    final library = ref.read(voiceLibraryProvider.notifier);
+    if (!ref.read(voiceLibraryProvider).files.contains(clip.file)) {
+      state = Listening(position: now.position, part: now.part, playing: true, loading: true);
+    }
+    try {
+      await library.ensure(clip);
+    } on Object {
+      if (run == _run) await _pause(problem: const NotDownloaded());
+      return false;
+    }
+    if (run != _run) return false;
+    if (state!.loading) state = now;
+    return true;
+  }
+
   Language _languageOf(ListenPart part) {
     final settings = ref.read(settingsProvider);
     return part == ListenPart.tafsir ? settings.tafsirLanguage : settings.tarjumahLanguage;
   }
 
-  /// What [part] of an ayah consists of. Each sound is false without a voice.
-  Future<List<Future<bool> Function()>> _sounds(int position, ListenPart part) async {
+  /// What [part] of an ayah consists of.
+  Future<List<_Sound>> _sounds(int position, ListenPart part) async {
     final content = ref.read(contentProvider);
     final place = (await ref.read(surahsProvider.future)).at(position);
     final language = _languageOf(part);
-    Future<bool> Function() speech(String text) =>
-        () => _narrator.speak(text, language);
+    _Sound speech(String text) => _Sound((_) => _narrator.speak(text, language), keepsPlace: false);
+    _Sound recording(Clip clip) => _Sound((from) async {
+      await _narrator.play(await ref.read(recordingsProvider).path(clip), from: from);
+      return true;
+    }, clip: clip);
     switch (part) {
       case ListenPart.ayah:
         final surah = place.surah.id;
-        Future<bool> Function() recitation(int surah, int ayah) => () async {
-          await _narrator.recite(surah, ayah, from: _from);
+        _Sound recitation(int surah, int ayah) => _Sound((from) async {
+          await _narrator.recite(surah, ayah, from: from);
           return true;
-        };
+        });
         return [
           // The page shows the bismillah there too.
           if (place.number == 1 && surah != 1 && surah != 9) recitation(1, 1),
@@ -209,9 +283,17 @@ class ListeningController extends Notifier<Listening?> {
         ];
       case ListenPart.tarjumah:
         final tarjumah = ref.read(shownTarjumahProvider(position));
+        if (language == Language.ur) {
+          final voice = await ref.read(urduVoiceProvider.future);
+          return [?voice.tarjumah(place, tarjumah)].map(recording).toList();
+        }
         final ayah = await content.ayah(place);
         return spokenParts(ayah.tarjumahs[(language, tarjumah)]!, language).map(speech).toList();
       case ListenPart.tafsir:
+        if (language == Language.ur) {
+          final voice = await ref.read(urduVoiceProvider.future);
+          return voice.tafsir(place).map(recording).toList();
+        }
         final tafsir = await content.tafsir(place, language);
         return [
           for (final block in tafsir?.blocks ?? const <Block>[])

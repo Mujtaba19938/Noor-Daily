@@ -15,6 +15,10 @@ class PhoneNarrator implements Narrator {
   static const _phone = MethodChannel('com.noordaily.app/phone');
   static const _googleVoice = 'com.google.android.tts';
 
+  /// Where downloads go: a place the phone leaves out of its backups.
+  static Future<String> recordingsFolder() async =>
+      (await _phone.invokeMethod<String>('recordingsFolder'))!;
+
   /// Lets listening continue behind the lock screen where that is possible.
   static Future<PhoneNarrator> open({required String channelName}) async {
     final narrator = PhoneNarrator._();
@@ -74,18 +78,24 @@ class PhoneNarrator implements Narrator {
   Future<void> _takeSound() async => await (await (_session ??= _openSession())).setActive(true);
 
   @override
-  Future<void> recite(int surah, int ayah, {Duration from = Duration.zero}) async {
+  Future<void> recite(int surah, int ayah, {Duration from = Duration.zero}) {
     String three(int number) => '$number'.padLeft(3, '0');
+    // Played from within the app's package, without a copy.
+    return _playFrom(
+      Uri.parse('file:///android_asset/recitation/${three(surah)}${three(ayah)}.ogg'),
+      from,
+    );
+  }
+
+  @override
+  Future<void> play(String path, {Duration from = Duration.zero}) =>
+      _playFrom(Uri.file(path), from);
+
+  Future<void> _playFrom(Uri recording, Duration from) async {
     final sound = ++_sound;
     await _takeSound();
     if (sound != _sound) return;
-    // Played from within the app's package, without a copy.
-    await _player.setAudioSource(
-      AudioSource.uri(
-        Uri.parse('file:///android_asset/recitation/${three(surah)}${three(ayah)}.ogg'),
-      ),
-      initialPosition: from,
-    );
+    await _player.setAudioSource(AudioSource.uri(recording), initialPosition: from);
     if (sound != _sound) return;
     // Completes at the end, or when paused.
     await _player.play();

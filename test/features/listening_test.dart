@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noor_daily/data/store.dart';
@@ -9,10 +11,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_content.dart';
 import '../support/fake_narrator.dart';
+import '../support/fake_recordings.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late FakeNarrator narrator;
+  late FakeRecordings recordings;
   late ProviderContainer container;
   late ProviderSubscription<Listening?> listener;
 
@@ -25,10 +29,12 @@ void main() {
     final store = Store(await SharedPreferences.getInstance());
     await store.writeSettings(settings);
     narrator = FakeNarrator();
+    recordings = FakeRecordings();
     container = ProviderContainer(
       overrides: [
         storeProvider.overrideWithValue(store),
         contentProvider.overrideWithValue(FakeContent()),
+        recordingsProvider.overrideWithValue(recordings),
         narratorProvider.overrideWithValue(narrator),
       ],
     );
@@ -68,7 +74,7 @@ void main() {
     await setUpWith(const Settings(tarjumahLanguage: Language.ur, tafsirLanguage: Language.en));
     controller().toggle(1);
     final heard = await hearAll();
-    expect(heard[1], startsWith('ur: '));
+    expect(heard[1], '/voice/irfan-001002.mp3');
     expect(heard.last, startsWith('en: '));
   });
 
@@ -147,18 +153,99 @@ void main() {
     expect(state(), isNull);
   });
 
-  test('says when the phone has no voice, and continues once it has', () async {
+  test('plays people reading the Urdu tarjumah and tafsir', () async {
+    await setUpWith(const Settings(language: Language.ur));
+    controller().toggle(1);
+    expect(await hearAll(), ['1:2', '/voice/irfan-001002.mp3', '/voice/tafsir-001002-0.mp3']);
+  });
+
+  test('gets the recordings ready while the ayah is recited', () async {
+    await setUpWith(const Settings(language: Language.ur));
+    controller().toggle(1);
+    await settle();
+    expect(narrator.heard, ['1:2']);
+    expect(recordings.files, {'irfan-001002.mp3', 'tafsir-001002-0.mp3'});
+  });
+
+  test('plays the tarjumah chosen on the page', () async {
     await setUpWith(const Settings(tarjumahLanguage: Language.ur));
-    narrator.voices.remove(Language.ur);
+    container.listen(shownTarjumahProvider(1), (_, _) {});
+    container.read(shownTarjumahProvider(1).notifier).choose(Tarjumah.iman);
+    controller().toggle(1);
+    expect((await hearAll())[1], '/voice/iman-001002.mp3');
+  });
+
+  test('waits for a recording that is still on its way', () async {
+    await setUpWith(const Settings(tarjumahLanguage: Language.ur));
+    recordings.waiting = Completer();
+    controller().toggle(1);
+    await settle();
+    narrator.finish();
+    await settle();
+    expect(state()!.part, ListenPart.tarjumah);
+    expect(state()!.loading, isTrue);
+    recordings.waiting!.complete();
+    await settle();
+    expect(state()!.loading, isFalse);
+    expect(narrator.heard.last, '/voice/irfan-001002.mp3');
+  });
+
+  test('stays silent if paused while a recording is on its way', () async {
+    await setUpWith(const Settings(tarjumahLanguage: Language.ur));
+    recordings.waiting = Completer();
+    controller().toggle(1);
+    await settle();
+    narrator.finish();
+    await settle();
+    controller().toggle(1);
+    recordings.waiting!.complete();
+    await settle();
+    expect(state()!.playing, isFalse);
+    expect(state()!.loading, isFalse);
+    expect(narrator.heard, ['1:2']);
+  });
+
+  test('says when a recording cannot be downloaded, and tries again', () async {
+    await setUpWith(const Settings(tarjumahLanguage: Language.ur));
+    recordings.offline = true;
     controller().toggle(1);
     await hearAll();
-    expect(state()!.problem, const NoVoice(Language.ur));
-    expect(state()!.playing, isFalse);
-    narrator.voices.add(Language.ur);
+    expect(state()!.problem, const NotDownloaded());
+    recordings.offline = false;
     controller().toggle(1);
     await settle();
     expect(state()!.problem, isNull);
-    expect(narrator.heard.last, startsWith('ur: '));
+    expect(narrator.heard.last, '/voice/irfan-001002.mp3');
+  });
+
+  test('pausing keeps the place in a recording of the tafsir', () async {
+    await setUpWith(const Settings(tafsirLanguage: Language.ur));
+    controller().toggle(1);
+    await settle();
+    controller()
+      ..skip()
+      ..skip();
+    await settle();
+    narrator.position = const Duration(seconds: 90);
+    controller().toggle(1);
+    await settle();
+    controller().toggle(1);
+    await settle();
+    expect(narrator.heard.last, '/voice/tafsir-001002-0.mp3 from 90');
+  });
+
+  test('says when the phone has no voice, and continues once it has', () async {
+    await setUpWith(const Settings());
+    narrator.voices.remove(Language.en);
+    controller().toggle(1);
+    await hearAll();
+    expect(state()!.problem, const NoVoice(Language.en));
+    expect(state()!.playing, isFalse);
+    narrator.voices.add(Language.en);
+    controller().toggle(1);
+    await settle();
+    expect(state()!.problem, isNull);
+    expect(narrator.heard.last, startsWith('en: '));
   });
 
   test('says when the sound fails', () async {

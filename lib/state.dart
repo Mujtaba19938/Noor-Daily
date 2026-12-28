@@ -9,6 +9,7 @@ import 'package:noor_daily/domain/progress.dart';
 import 'package:noor_daily/domain/settings.dart';
 import 'package:noor_daily/l10n/strings.dart';
 import 'package:noor_daily/services/narrator.dart';
+import 'package:noor_daily/services/recordings.dart';
 import 'package:noor_daily/services/reminder_gateway.dart';
 import 'package:noor_daily/services/reminder_plan.dart';
 import 'package:noor_daily/services/reminder_sync.dart';
@@ -19,11 +20,13 @@ import 'package:noor_daily/services/updates.dart';
 final storeProvider = Provider<Store>((_) => throw UnimplementedError());
 final reminderGatewayProvider = Provider<ReminderGateway>((_) => throw UnimplementedError());
 final narratorProvider = Provider<Narrator>((_) => throw UnimplementedError());
+final recordingsProvider = Provider<Recordings>((_) => throw UnimplementedError());
 final updatesProvider = Provider<Updates>((_) => throw UnimplementedError());
 final clockProvider = Provider<DateTime Function()>((_) => DateTime.now);
 final contentProvider = Provider<Content>((_) => Content(rootBundle));
 
 final surahsProvider = FutureProvider((ref) => ref.watch(contentProvider).surahs());
+final urduVoiceProvider = FutureProvider((ref) => ref.watch(contentProvider).voice());
 final hadithsProvider = FutureProvider((ref) => ref.watch(contentProvider).hadiths());
 
 typedef PlacedAyah = ({AyahRef ref, Ayah ayah});

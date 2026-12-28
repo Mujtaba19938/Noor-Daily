@@ -20,6 +20,8 @@ class MainActivity : AudioServiceActivity() {
                     }
                     "version" ->
                         result.success(packageManager.getPackageInfo(packageName, 0).versionName)
+                    // Too large for the phone's backup, and easy to download again.
+                    "recordingsFolder" -> result.success("${noBackupFilesDir.path}/voice")
                     "openLink" -> openLink(call.arguments as String, result)
                     else -> result.notImplemented()
                 }

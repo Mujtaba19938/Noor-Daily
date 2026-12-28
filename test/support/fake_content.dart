@@ -1,6 +1,9 @@
 import 'package:noor_daily/data/content.dart';
 import 'package:noor_daily/data/models.dart';
 import 'package:noor_daily/domain/settings.dart';
+import 'package:noor_daily/domain/voice.dart';
+
+import 'fake_recordings.dart';
 
 /// Short made-up texts for all 6,236 places, so that tests don't read assets.
 class FakeContent implements Content {
@@ -20,6 +23,9 @@ class FakeContent implements Content {
 
   @override
   Future<SurahIndex> surahs() async => index;
+
+  @override
+  Future<UrduVoice> voice() async => UrduVoice.fromJson(fakeVoiceJson);
 
   @override
   Future<List<Hadith>> hadiths() async => [

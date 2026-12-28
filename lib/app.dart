@@ -7,6 +7,7 @@ import 'package:noor_daily/features/onboarding/onboarding_screen.dart';
 import 'package:noor_daily/features/reading/reading_screen.dart';
 import 'package:noor_daily/features/shell.dart';
 import 'package:noor_daily/features/updates/update_check.dart';
+import 'package:noor_daily/features/voice/voice_library.dart';
 import 'package:noor_daily/l10n/strings.dart';
 import 'package:noor_daily/state.dart';
 import 'package:noor_daily/theme/app_theme.dart';
@@ -37,11 +38,18 @@ class _NoorDailyAppState extends ConsumerState<NoorDailyApp> {
     unawaited(ref.read(reminderServiceProvider).refresh());
     // Not while the first page is being built.
     unawaited(Future(_checkForUpdate));
+    unawaited(Future(_keepVoice));
   }
 
   Future<void> _checkForUpdate() async {
     if (!mounted || !ref.read(settingsProvider).onboarded) return;
     await ref.read(updateCheckProvider.notifier).checkQuietly();
+  }
+
+  /// Downloads the recordings of the next ayahs, if the reader wants that.
+  Future<void> _keepVoice() async {
+    if (!mounted || !ref.read(settingsProvider).onboarded) return;
+    await ref.read(voiceLibraryProvider.notifier).keepAhead();
   }
 
   @override
@@ -57,6 +65,12 @@ class _NoorDailyAppState extends ConsumerState<NoorDailyApp> {
     ref.invalidate(reminderAccessProvider);
     unawaited(ref.read(reminderServiceProvider).refresh());
     unawaited(_checkForUpdate());
+    unawaited(_keepVoice());
+  }
+
+  void _changed() {
+    unawaited(ref.read(reminderServiceProvider).refresh());
+    unawaited(_keepVoice());
   }
 
   void _openReading() {
@@ -69,8 +83,8 @@ class _NoorDailyAppState extends ConsumerState<NoorDailyApp> {
   @override
   Widget build(BuildContext context) {
     ref
-      ..listen(progressProvider, (_, _) => ref.read(reminderServiceProvider).refresh())
-      ..listen(settingsProvider, (_, _) => ref.read(reminderServiceProvider).refresh());
+      ..listen(progressProvider, (_, _) => _changed())
+      ..listen(settingsProvider, (_, _) => _changed());
     final (language, onboarded) = ref.watch(
       settingsProvider.select((s) => (s.language, s.onboarded)),
     );

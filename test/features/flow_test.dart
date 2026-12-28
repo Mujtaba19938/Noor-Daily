@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noor_daily/domain/day.dart';
 import 'package:noor_daily/domain/progress.dart';
 import 'package:noor_daily/domain/settings.dart';
+import 'package:noor_daily/l10n/strings.dart';
 import 'package:noor_daily/services/reminder_gateway.dart';
 
 import '../support/app.dart';
@@ -143,7 +144,7 @@ void main() {
 
   testWidgets('switching to Urdu turns the app and the reminders', (tester) async {
     final phone = TestPhone(tester);
-    await phone.start(size: const Size(393, 1600));
+    await phone.start(size: const Size(393, 1900));
     await phone.tapTooltip('Settings');
     await phone.tap(find.text('اردو').last);
     expect(find.text('ترتیبات'), findsOneWidget);
@@ -221,15 +222,64 @@ void main() {
 
   testWidgets('a missing voice is explained and leads to its settings', (tester) async {
     final phone = TestPhone(tester);
-    phone.narrator.voices.remove(Language.ur);
-    await phone.start(settings: const Settings(onboarded: true, tarjumahLanguage: Language.ur));
+    phone.narrator.voices.clear();
+    await phone.start();
     await phone.tapText('Start reading');
     await phone.tapTooltip('Listen');
     phone.narrator.finish();
     await tester.pumpAndSettle();
-    expect(find.textContaining('no اردو voice'), findsOneWidget);
+    expect(find.textContaining('no English voice'), findsOneWidget);
     await phone.tapText('Voice settings');
     expect(phone.narrator.openedSettings, 1);
+  });
+
+  testWidgets('the Urdu voice is downloaded from the home page', (tester) async {
+    final phone = TestPhone(tester);
+    await phone.start(settings: const Settings(onboarded: true, tafsirLanguage: Language.ur));
+    await phone.tapText('Download the voice');
+    expect(phone.recordings.files, hasLength(30));
+    expect(find.textContaining('Downloaded · '), findsWidgets);
+    await phone.tapTooltip('Back');
+    expect(find.text('Download the voice'), findsNothing);
+    // Finishing the day's ayahs brings the next ones.
+    phone.now = phone.now.add(const Duration(days: 1));
+    await phone.tapText('Start reading');
+    for (var i = 0; i < 4; i++) {
+      await phone.tapText('Mark as read');
+    }
+    phone.now = phone.now.add(const Duration(days: 1));
+    await phone.resume();
+    expect(phone.recordings.files.length, greaterThan(30));
+  });
+
+  testWidgets('the Urdu voice can wait, and is not offered for English', (tester) async {
+    final phone = TestPhone(tester);
+    await phone.start(settings: const Settings(onboarded: true, language: Language.ur));
+    final strings = lookupStrings(const Locale('ur'));
+    await phone.tapText(strings.voiceLater);
+    expect(find.text(strings.voiceDownload), findsNothing);
+    expect(phone.recordings.fetched, isEmpty);
+    expect(phone.store.readSettings().keepVoice, isFalse);
+
+    final english = TestPhone(tester);
+    await english.start();
+    expect(find.text('Download the voice'), findsNothing);
+  });
+
+  testWidgets('a whole surah can be downloaded and deleted', (tester) async {
+    final phone = TestPhone(tester);
+    await phone.start(settings: const Settings(onboarded: true, tarjumahLanguage: Language.ur));
+    await phone.tapTooltip('Settings');
+    await phone.scrollTo(find.text('Urdu voice'));
+    await phone.tapText('Urdu voice');
+    await phone.tapTooltip('Download: Surah 1');
+    expect(phone.recordings.files, hasLength(7));
+    await phone.tapTooltip('Delete: Surah 1');
+    await phone.tapText('Cancel');
+    expect(phone.recordings.files, hasLength(7));
+    await phone.tapTooltip('Delete: Surah 1');
+    await phone.tapText('Delete');
+    expect(phone.recordings.files, isEmpty);
   });
 
   testWidgets('offers a newer version when the app is opened', (tester) async {

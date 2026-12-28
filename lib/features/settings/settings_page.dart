@@ -9,6 +9,7 @@ import 'package:noor_daily/features/settings/place_picker.dart';
 import 'package:noor_daily/features/settings/setting_rows.dart';
 import 'package:noor_daily/features/settings/sources_screen.dart';
 import 'package:noor_daily/features/updates/update_views.dart';
+import 'package:noor_daily/features/voice/voice_views.dart';
 import 'package:noor_daily/l10n/strings.dart';
 import 'package:noor_daily/services/reminder_gateway.dart';
 import 'package:noor_daily/state.dart';
@@ -89,6 +90,7 @@ class SettingsPage extends ConsumerWidget {
             selected: settings.tarjumah,
             onSelected: (tarjumah) => controller.change((s) => s.copyWith(tarjumah: tarjumah)),
           ),
+          const VoiceRow(),
           _ArabicSize(
             scale: settings.arabicScale,
             onChanged: (scale) => controller.change((s) => s.copyWith(arabicScale: scale)),

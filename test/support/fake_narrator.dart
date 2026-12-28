@@ -39,6 +39,10 @@ class FakeNarrator implements Narrator {
   }
 
   @override
+  Future<void> play(String path, {Duration from = Duration.zero}) =>
+      _play('$path${from == Duration.zero ? '' : ' from ${from.inSeconds}'}');
+
+  @override
   Future<bool> speak(String text, Language language) async {
     if (!voices.contains(language)) return false;
     await _play('${language.name}: $text');
