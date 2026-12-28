@@ -38,10 +38,12 @@ class _ShellState extends State<Shell> {
                 alignment: Alignment.bottomCenter,
                 child: SafeArea(
                   top: false,
-                  minimum: const EdgeInsets.only(bottom: 16),
-                  child: _PillNavigation(
-                    selected: _page,
-                    onSelected: (page) => setState(() => _page = page),
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: _PillNavigation(
+                      selected: _page,
+                      onSelected: (page) => setState(() => _page = page),
+                    ),
                   ),
                 ),
               ),

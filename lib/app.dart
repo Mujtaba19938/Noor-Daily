@@ -91,7 +91,11 @@ class _NoorDailyAppState extends ConsumerState<NoorDailyApp> {
     return AnnotatedRegion(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
+        // MainActivity hides this bar. When it is swiped in, it must not be a
+        // light strip.
         systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarIconBrightness: Brightness.light,
+        systemNavigationBarContrastEnforced: false,
       ),
       child: MaterialApp(
         navigatorKey: _navigator,

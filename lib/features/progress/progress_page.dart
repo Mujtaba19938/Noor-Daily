@@ -29,7 +29,7 @@ class ProgressPage extends ConsumerWidget {
     final month = [for (var ago = _days - 1; ago >= 0; ago--) progress.completedOn(today - ago)];
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 20, 18, 120),
+      padding: EdgeInsets.fromLTRB(18, 20, 18, 120 + MediaQuery.viewPaddingOf(context).bottom),
       children: [
         Semantics(
           header: true,

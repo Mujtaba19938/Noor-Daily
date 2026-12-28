@@ -153,6 +153,19 @@ void main() {
     expect(phone.reminders.reminders.values.first.title, isNot(contains('hadith')));
   });
 
+  testWidgets("the bottom bar stays clear of the phone's own buttons", (tester) async {
+    final phone = TestPhone(tester);
+    await phone.start(navigationBar: 48);
+    await phone.tapTab('Settings');
+    final bar = tester.getRect(find.widgetWithText(InkWell, 'Home').last);
+    expect(bar.bottom, lessThanOrEqualTo(852 - 48 - 12));
+
+    // The end of the page can be read above it.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -5000));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.text('Sources and credits')).bottom, lessThan(bar.top - 20));
+  });
+
   testWidgets('the tarjumah and the tafsir can each have their own language', (tester) async {
     final phone = TestPhone(tester);
     await phone.start(size: const Size(393, 1900));

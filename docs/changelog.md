@@ -1,3 +1,17 @@
+# Noor Daily 1.3.1
+
+**Fixed**
+- On Samsung and other phones with buttons at the bottom of the screen, the phone's bar no longer covers or touches the app. The app now uses that space too.
+
+**Good to know**
+- Swipe up from the bottom edge to see the phone's own buttons. They hide again by themselves.
+- The clock and battery at the top stay visible.
+
+**Please test**
+1. Open the app. Is the phone's button bar gone, on every page?
+2. Swipe up from the bottom. Do the buttons appear, work, and hide again?
+3. Switch to another app and come back. Is the bar still hidden?
+
 # Noor Daily 1.3.0
 
 **New**

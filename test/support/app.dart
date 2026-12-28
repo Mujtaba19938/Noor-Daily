@@ -32,10 +32,13 @@ class TestPhone {
     Progress? progress,
     Size size = const Size(393, 852),
     double textScale = 1,
+    double navigationBar = 0,
   }) async {
     tester.view
       ..physicalSize = size * 3
-      ..devicePixelRatio = 3;
+      ..devicePixelRatio = 3
+      ..padding = FakeViewPadding(bottom: navigationBar * 3)
+      ..viewPadding = FakeViewPadding(bottom: navigationBar * 3);
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);

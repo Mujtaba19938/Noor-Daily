@@ -25,7 +25,7 @@ class HomePage extends ConsumerWidget {
     final progress = ref.watch(progressProvider);
     final now = ref.watch(clockProvider)();
     return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 120),
+      padding: EdgeInsets.fromLTRB(18, 12, 18, 120 + MediaQuery.viewPaddingOf(context).bottom),
       children: [
         Row(
           children: [

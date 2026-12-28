@@ -25,7 +25,7 @@ class SettingsPage extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final controller = ref.read(settingsProvider.notifier);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 20, 18, 120),
+      padding: EdgeInsets.fromLTRB(18, 20, 18, 120 + MediaQuery.viewPaddingOf(context).bottom),
       children: [
         Semantics(
           header: true,
