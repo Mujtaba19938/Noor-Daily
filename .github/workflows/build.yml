@@ -62,9 +62,16 @@ jobs:
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          AS_VARIABLE: ${{ vars.SIGNING_KEY != '' || vars.SIGNING_PASSWORD != '' }}
         run: |
-          if [ -z "$SIGNING_KEY" ] || [ -z "$SIGNING_PASSWORD" ]; then
-            echo "::error::Add the secrets SIGNING_KEY and SIGNING_PASSWORD under Settings, Secrets and variables, Actions. Then run this again."
+          missing=
+          [ -n "$SIGNING_KEY" ] || missing="$missing SIGNING_KEY"
+          [ -n "$SIGNING_PASSWORD" ] || missing="$missing SIGNING_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing. Add them under Settings, Secrets and variables, Actions, Repository secrets. Then run this again."
+            if [ "$AS_VARIABLE" = true ]; then
+              echo "::error::They were added as variables, which are not hidden. Delete them there and add them as secrets."
+            fi
             exit 1
           fi
           printf '%s' "$SIGNING_KEY" | base64 -d > android/noor-daily-release.jks
