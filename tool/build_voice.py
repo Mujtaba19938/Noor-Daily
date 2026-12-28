@@ -149,7 +149,8 @@ def sizes(folder):
 
     def size(url):
         try:
-            return request(url, 'HEAD')[1]
+            found = request(url, 'HEAD')[1]
+            return found if found >= 5000 else 0  # Smaller ones are silent.
         except urllib.error.HTTPError as error:
             if error.code == 404:
                 return 0  # Not recorded.
@@ -159,7 +160,7 @@ def sizes(folder):
     with ThreadPoolExecutor(12) as pool:
         for name, reader in READERS.items():
             tarjumah[name] = list(pool.map(size, [f'{AYAHS}/{p[:3]}/{reader}{p}.mp3' for p in places]))
-            print(name, [p for p, n in zip(places, tarjumah[name]) if n < 5000], 'missing or empty', flush=True)
+            print(name, [p for p, n in zip(places, tarjumah[name]) if n == 0], 'missing or silent', flush=True)
     (pathlib.Path(folder) / 'sizes.json').write_text(json.dumps(tarjumah))
 
 

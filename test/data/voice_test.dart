@@ -15,15 +15,21 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final content = Content(rootBundle);
 
-  test('every ayah has a recording of both Urdu tarjumahs', () async {
+  test('the Urdu tarjumahs are recorded, but for a few of Kanzul Iman', () async {
     final voice = await content.voice();
     final index = await content.surahs();
+    final missing = {for (final tarjumah in Tarjumah.values) tarjumah: 0};
     for (var position = 0; position < Progress.ayahTotal; position++) {
       for (final tarjumah in Tarjumah.values) {
-        final clip = voice.tarjumah(index.at(position), tarjumah)!;
-        expect(clip.bytes, inInclusiveRange(5000, 8000000), reason: clip.file);
+        final clip = voice.tarjumah(index.at(position), tarjumah);
+        if (clip == null) {
+          missing[tarjumah] = missing[tarjumah]! + 1;
+        } else {
+          expect(clip.bytes, inInclusiveRange(5000, 8000000), reason: clip.file);
+        }
       }
     }
+    expect(missing, {Tarjumah.irfan: 0, Tarjumah.iman: 65});
   });
 
   test('the tafsir passages are the ones on the page, in order', () async {
