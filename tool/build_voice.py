@@ -1,0 +1,154 @@
+"""Finds where each passage of the tafsir is read in the long recordings.
+
+The recordings stay on the Dawat-e-Islami website. The app only needs to know
+which bytes of them belong to an ayah. This runs on GitHub (voice.yml), because
+listening to 191 hours takes a day on one machine:
+
+    python3 tool/build_voice.py listen 3 40 heard/   one of 40 equal shares
+    python3 tool/build_voice.py index heard/ assets/content/voice_ur.json
+"""
+import json
+import pathlib
+import subprocess
+import sys
+import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+import numpy as np
+
+ROOT = pathlib.Path(__file__).parent.parent
+FILES = json.loads((ROOT / 'tool/tafsir_audio.json').read_text())
+AYAHS = 'https://data2.dawateislami.net/static/images/main-website/quran-arabic-audios'
+READERS = {'irfan': 'U02', 'iman': 'U01'}
+PIECE = 1800  # seconds
+FRAME = 0.02
+
+
+def request(url, method='GET', **headers):
+    for wait in (2, 10, 40, 90, None):
+        try:
+            asked = urllib.request.Request(url, method=method, headers={'User-Agent': 'Mozilla/5.0', **headers})
+            with urllib.request.urlopen(asked, timeout=120) as answer:
+                return answer.read(), int(answer.headers.get('Content-Length', 0))
+        except OSError as error:
+            if wait is None or getattr(error, 'code', 0) == 404:
+                raise
+            time.sleep(wait)
+
+
+def pieces():
+    for number, file in enumerate(FILES):
+        size = PIECE * file['rate']
+        for part, at in enumerate(range(file['start'], file['size'], size)):
+            yield number, part, at, min(at + size, file['size']) - 1
+
+
+def listen(shard, shards, folder):
+    import torch
+    import torchaudio
+
+    folder = pathlib.Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    torch.set_num_threads(4)
+    bundle = torchaudio.pipelines.MMS_FA
+    model = torch.ao.quantization.quantize_dynamic(
+        bundle.get_model(with_star=False).eval(), {torch.nn.Linear}, dtype=torch.qint8)
+    labels = bundle.get_labels(star=None)
+    hertz, chunk, around = 16000, 20 * 16000, 16000
+    for number, part, first, last in list(pieces())[shard::shards]:
+        begun = time.time()
+        file = FILES[number]
+        data, _ = request(file['url'], Range=f'bytes={first}-{last}')
+        assert len(data) == last - first + 1
+        sound = subprocess.run(
+            ['ffmpeg', '-v', 'fatal', '-f', 'mp3', '-i', '-', '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'],
+            input=data, capture_output=True, check=True).stdout
+        sound = np.frombuffer(sound, np.float32).copy()
+        letters = []
+        with torch.inference_mode():
+            for i in range(0, len(sound) - 800, chunk):
+                low = max(0, i - around)
+                scores = model(torch.from_numpy(sound[low:i + chunk + around])[None])[0][0]
+                skip = (i - low) // 320
+                letters.append(scores[skip:skip + chunk // 320].argmax(-1).numpy())
+        best = np.concatenate(letters) if letters else np.zeros(0, int)
+        new = np.flatnonzero((best > 0) & (np.r_[0, best[:-1]] != best))
+        n = len(sound) // 320
+        np.savez_compressed(
+            folder / f'{number}-{part}.npz', letters=np.array(''.join(labels[best[i]] for i in new)),
+            frames=new.astype(np.int32),
+            loudness=np.sqrt((sound[:n * 320].reshape(n, 320) ** 2).mean(1)).astype(np.float16))
+        print(number, part, f'{n * FRAME:.0f} s heard in {time.time() - begun:.0f} s', flush=True)
+
+
+def heard(folder, numbers):
+    """The letters, frames and loudness of these files, one after another."""
+    letters, frames, loudness, offset = '', [], [], 0
+    starts = []
+    for number in numbers:
+        starts.append(offset)
+        file = FILES[number]
+        length = round((file['size'] - file['start']) / file['rate'] / FRAME)
+        loud = np.zeros(length + 200, np.float32)
+        for n, part, first, _ in pieces():
+            if n != number:
+                continue
+            with np.load(pathlib.Path(folder) / f'{number}-{part}.npz') as piece:
+                at = round((first - file['start']) / file['rate'] / FRAME)
+                letters += str(piece['letters'])
+                frames += (piece['frames'] + at + offset).tolist()
+                found = piece['loudness'][:len(loud) - at]
+                loud[at:at + len(found)] = found
+        loudness.append(loud[:length])
+        offset += length
+    return letters, frames, np.concatenate(loudness), starts
+
+
+def index(folder, target):
+    from align_tafsir import align
+
+    clips, report = {}, []
+    for surah in range(1, 115):
+        numbers = [i for i, f in enumerate(FILES) if f['surah'] == surah]
+        letters, frames, loudness, starts = heard(folder, numbers)
+        entries = json.loads((ROOT / f'assets/content/tafsir_ur/{surah}.json').read_text())['entries']
+        found = align([e['blocks'] for e in entries], letters, frames, loudness)
+        rows = clips[surah] = []
+        for entry, item in zip(entries, found):
+            report.append([surah, entry['from'], entry['to'], item])
+            if item is None:
+                continue
+            row = [entry['from']]
+            for number, start in zip(numbers, starts):
+                file, begin = FILES[number], start * FRAME
+                first = file['start'] + int(max(0, item[0] - begin) * file['rate'])
+                last = file['start'] + int((item[1] - begin) * file['rate']) - 1
+                last = min(last, file['size'] - 1)
+                if last - first > file['rate'] / 2:
+                    row += [number, first, last]
+            assert len(row) > 1, (surah, entry['from'])
+            rows.append(row)
+        print(surah, len(rows), 'of', len(entries), flush=True)
+    surahs = json.loads((ROOT / 'assets/content/surahs.json').read_text())
+    places = [f"{s['id']:03}{a:03}" for s in surahs for a in range(1, s['ayahs'] + 1)]
+
+    def size(url):
+        return request(url, 'HEAD')[1]
+
+    tarjumah = {}
+    with ThreadPoolExecutor(8) as pool:
+        for name, reader in READERS.items():
+            tarjumah[name] = list(pool.map(size, [f'{AYAHS}/{p[:3]}/{reader}{p}.mp3' for p in places]))
+            assert len(tarjumah[name]) == 6236 and min(tarjumah[name]) > 1000, name
+    pathlib.Path(target).write_text(json.dumps({
+        'files': [[f['url'], f['size'], f['rate']] for f in FILES], 'tafsir': clips, 'tarjumah': tarjumah,
+    }, separators=(',', ':')))
+    (pathlib.Path(target).parent / 'voice_report.json').write_text(json.dumps(report))
+
+
+if __name__ == '__main__':
+    if sys.argv[1] == 'listen':
+        listen(int(sys.argv[2]), int(sys.argv[3]), sys.argv[4])
+    else:
+        index(*sys.argv[2:])

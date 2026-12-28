@@ -1,0 +1,66 @@
+# Finds each ayah's tafsir in the long recordings on the Dawat-e-Islami website,
+# and keeps the result with the release "voice" for tool/build_voice.py.
+# Only needed again if the recordings or the tafsir texts change.
+name: Voice
+
+on:
+  push:
+    branches: [main]
+    paths: [tool/tafsir_audio.json, .github/workflows/voice.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.shards.outputs.shards }}
+    steps:
+      - id: shards
+        run: echo "shards=$(seq 0 39 | jq -cs .)" >> "$GITHUB_OUTPUT"
+
+  listen:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      # Leaves the website and other builds some room.
+      max-parallel: 16
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - run: pip install -q numpy torch==2.16.0 torchaudio==2.11.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: python tool/build_voice.py listen ${{ matrix.shard }} 40 heard
+      - uses: actions/upload-artifact@v7
+        with:
+          name: heard-${{ matrix.shard }}
+          path: heard
+
+  keep:
+    needs: listen
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: heard-*
+          path: heard
+          merge-multiple: true
+      - run: |
+          (cd heard && zip -q0 ../heard.zip ./*.npz)
+          gh release view voice > /dev/null 2>&1 || gh release create voice --prerelease \
+            --target "$GITHUB_SHA" --title "Voice timings" \
+            --notes "Where each passage of the tafsir is in the recordings. This is not the app."
+          gh release upload voice heard.zip --clobber
