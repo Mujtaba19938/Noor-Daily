@@ -91,6 +91,9 @@ class TestPhone {
   Future<void> tapText(String text) => tap(find.text(text));
   Future<void> tapTooltip(String text) => tap(find.byTooltip(text));
 
+  /// Opens a main page by its title in the bottom bar, which lies over the page.
+  Future<void> tapTab(String title) => tap(find.widgetWithText(InkWell, title).last);
+
   Future<void> scrollTo(Finder finder) async {
     await tester.scrollUntilVisible(finder, 250, scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();

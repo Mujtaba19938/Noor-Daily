@@ -72,25 +72,74 @@ class _PillNavigation extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final (index, (icon, label)) in [
+            for (final (index, (icon, title)) in [
               (Icons.home_outlined, strings.home),
               (Icons.donut_large_rounded, strings.progress),
               (Icons.tune_rounded, strings.settings),
             ].indexed)
-              Semantics(
-                selected: index == selected,
-                child: IconButton(
-                  onPressed: () => onSelected(index),
-                  tooltip: label,
-                  icon: Icon(icon, size: 25),
-                  style: IconButton.styleFrom(
-                    fixedSize: const Size(60, 50),
-                    foregroundColor: index == selected ? AppColors.text : AppColors.night,
-                    backgroundColor: index == selected ? AppColors.night : Colors.transparent,
-                  ),
+              Flexible(
+                child: _Tab(
+                  icon: icon,
+                  title: title,
+                  selected: index == selected,
+                  onTap: () => onSelected(index),
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Tab extends StatelessWidget {
+  const new({required this.icon, required this.title, required this.selected, required this.onTap});
+
+  final IconData icon;
+  final String title;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? AppColors.text : AppColors.night;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? AppColors.night : Colors.transparent,
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 92, minHeight: 54),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: 23, color: color),
+                  // With large text the bar must not cover the page.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
+                      style: context.text.bodySmall!.copyWith(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        fontVariations: const [FontVariation('wght', 700)],
+                        color: color,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

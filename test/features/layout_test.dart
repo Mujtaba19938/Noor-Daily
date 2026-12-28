@@ -74,9 +74,9 @@ void main() {
         await scrollThrough();
         await phone.tapTooltip(strings.back);
         await scrollThrough();
-        await phone.tapTooltip(strings.progress);
+        await phone.tapTab(strings.progress);
         await scrollThrough();
-        await phone.tapTooltip(strings.settings);
+        await phone.tapTab(strings.settings);
         await scrollThrough();
         await phone.tapText(strings.sources);
         await scrollThrough();
@@ -85,7 +85,7 @@ void main() {
         await phone.tap(find.text(FakeContent.index.surahs.first.nameIn(language)));
         expect(find.text(strings.chooseAyah), findsOneWidget);
         await phone.tap(find.descendant(of: find.byType(GridView), matching: find.text('3')));
-        await phone.tapTooltip(strings.home);
+        await phone.tapTab(strings.home);
         // The message about the new place goes away by itself.
         await tester.pump(const Duration(seconds: 5));
         await tester.pumpAndSettle();
@@ -115,7 +115,7 @@ void main() {
       await phone.start(settings: Settings(onboarded: true, language: language));
       final strings = lookupStrings(Locale(language.name));
       for (final page in [strings.home, strings.progress, strings.settings]) {
-        await phone.tapTooltip(page);
+        await phone.tapTab(page);
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         // Both languages share their colours. The check samples pixels, and
@@ -129,7 +129,7 @@ void main() {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await phone.tapTooltip(strings.back);
-      await phone.tapTooltip(strings.home);
+      await phone.tapTab(strings.home);
       await phone.tapText(strings.startReading);
       await phone.tapTooltip(strings.listen);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

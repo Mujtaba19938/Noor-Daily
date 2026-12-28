@@ -68,7 +68,7 @@ void main() {
   testWidgets('a tap on a reminder opens the first unread item', (tester) async {
     final phone = TestPhone(tester);
     await phone.start(progress: Progress.startingAt(ayah: 0).markRead(0, const Day(20)));
-    await phone.tapTooltip('Settings');
+    await phone.tapTab('Settings');
     phone.reminders.tapController.add(null);
     await tester.pumpAndSettle();
     expect(find.text('Mark as read'), findsOneWidget);
@@ -120,7 +120,7 @@ void main() {
     await phone.tapTooltip('Save');
     expect(find.byTooltip('Remove from saved'), findsOneWidget);
     await phone.tapTooltip('Back');
-    await phone.tapTooltip('Progress');
+    await phone.tapTab('Progress');
     await phone.scrollTo(find.text('Surah 1 · Ayah 1'));
     await phone.tapText('Surah 1 · Ayah 1');
     expect(find.byTooltip('Remove from saved'), findsOneWidget);
@@ -131,7 +131,7 @@ void main() {
   testWidgets('changes the place in the Quran', (tester) async {
     final phone = TestPhone(tester);
     await phone.start(size: const Size(393, 1600));
-    await phone.tapTooltip('Settings');
+    await phone.tapTab('Settings');
     await phone.tapText('Place in the Quran');
     await tester.enterText(find.byType(TextField), 'surah2');
     await tester.pumpAndSettle();
@@ -145,17 +145,18 @@ void main() {
   testWidgets('switching to Urdu turns the app and the reminders', (tester) async {
     final phone = TestPhone(tester);
     await phone.start(size: const Size(393, 1900));
-    await phone.tapTooltip('Settings');
+    await phone.tapTab('Settings');
     await phone.tap(find.text('اردو').last);
-    expect(find.text('ترتیبات'), findsOneWidget);
-    expect(Directionality.of(tester.element(find.text('ترتیبات'))), TextDirection.rtl);
+    // The heading of the page and the title in the bottom bar.
+    expect(find.text('ترتیبات'), findsNWidgets(2));
+    expect(Directionality.of(tester.element(find.text('ترتیبات').first)), TextDirection.rtl);
     expect(phone.reminders.reminders.values.first.title, isNot(contains('hadith')));
   });
 
   testWidgets('the tarjumah and the tafsir can each have their own language', (tester) async {
     final phone = TestPhone(tester);
     await phone.start(size: const Size(393, 1900));
-    await phone.tapTooltip('Settings');
+    await phone.tapTab('Settings');
     // The rows in order: tarjumah, tafsir, app.
     await phone.tap(find.text('اردو').first);
     expect(phone.store.readSettings().tarjumahLanguage, Language.ur);
@@ -163,7 +164,7 @@ void main() {
     expect(phone.reminders.reminders.values.first.body, startsWith('اردو حدیث'));
     expect(find.text('Settings'), findsWidgets);
 
-    await phone.tapTooltip('Home');
+    await phone.tapTab('Home');
     expect(find.text('عرفان 1:1'), findsOneWidget);
     await phone.tapText('Start reading');
     final tarjumah = find.textContaining('عرفان 1:1', findRichText: true);
@@ -171,9 +172,9 @@ void main() {
     expect(find.text('Ibn Kathir (abridged) on ayahs 1–2'), findsOneWidget);
 
     await phone.tapTooltip('Back');
-    await phone.tapTooltip('Settings');
+    await phone.tapTab('Settings');
     await phone.tap(find.text('اردو').at(1));
-    await phone.tapTooltip('Home');
+    await phone.tapTab('Home');
     await phone.tapText('Start reading');
     expect(find.text('Sirat al-Jinan on ayahs 1–2'), findsOneWidget);
   });
@@ -269,7 +270,7 @@ void main() {
   testWidgets('a whole surah can be downloaded and deleted', (tester) async {
     final phone = TestPhone(tester);
     await phone.start(settings: const Settings(onboarded: true, tarjumahLanguage: Language.ur));
-    await phone.tapTooltip('Settings');
+    await phone.tapTab('Settings');
     await phone.scrollTo(find.text('Urdu voice'));
     await phone.tapText('Urdu voice');
     await phone.tapTooltip('Download: Surah 1');
@@ -305,7 +306,7 @@ void main() {
     final phone = TestPhone(tester);
     phone.updates.offline = true;
     await phone.start(size: const Size(393, 2000));
-    await phone.tapTooltip('Settings');
+    await phone.tapTab('Settings');
     // The check at the start failed quietly.
     expect(find.text('Version 1.2.0'), findsOneWidget);
     await phone.tapText('Check for updates');
@@ -328,7 +329,7 @@ void main() {
   testWidgets('turning reminders off removes them', (tester) async {
     final phone = TestPhone(tester);
     await phone.start();
-    await phone.tapTooltip('Settings');
+    await phone.tapTab('Settings');
     await phone.tapText('Daily reminder');
     expect(phone.reminders.reminders, isEmpty);
     expect(find.text('Evening reminder'), findsNothing);
@@ -338,7 +339,7 @@ void main() {
     final phone = TestPhone(tester);
     phone.reminders.state = ReminderAccess.blocked;
     await phone.start();
-    await phone.tapTooltip('Settings');
+    await phone.tapTab('Settings');
     await phone.tapText('Notifications are turned off');
     expect(phone.reminders.settingsOffered, isTrue);
     expect(find.text('Reminders are ready'), findsOneWidget);
