@@ -1,0 +1,14 @@
+include: package:very_good_analysis/analysis_options.yaml
+analyzer:
+  exclude:
+    - lib/l10n/*.dart
+    - build/**
+    - android/**
+    - web/**
+linter:
+  rules:
+    public_member_api_docs: false
+    lines_longer_than_80_chars: false
+    specify_nonobvious_property_types: false
+formatter:
+  page_width: 100

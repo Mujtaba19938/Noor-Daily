@@ -1,0 +1,51 @@
+# Noor Daily 1.2.0
+
+**New**
+- The app tells you when a newer version is ready, with a button to download it
+- "Check for updates" in Settings, under About
+
+**Good to know**
+- Install this version once by hand. After that, the app finds new versions by itself.
+- The app now uses the internet, but only to ask GitHub for a newer version. Reading and listening still work offline.
+
+# Noor Daily 1.1.0
+
+**New**
+- Play button on every ayah: hear the recitation by Mishary Rashid Alafasy, then the tarjumah, then the tafsir
+- Pause and continue, or skip to the next part; it also works from the lock screen
+- Choose the language of the tarjumah and of the tafsir separately, English or Urdu (Settings, under Reading)
+
+**Improved**
+- The app itself can stay in one language while you read in the other
+- The recitation is inside the app and needs no internet, so the app is now much larger
+
+**Good to know**
+- The tarjumah and tafsir are read by your phone's own voice. If the Urdu voice is missing, the app says so and opens the right settings page.
+- That voice leaves out Quran phrases and book references inside the tafsir.
+
+**Please test**
+1. Play an ayah with the phone locked. Does it continue to the end of the tafsir?
+2. Set tarjumah and tafsir to Urdu and press play. Is the Urdu voice clear?
+3. Let someone call you while it plays. Does it pause, and continue afterwards?
+
+# Noor Daily 1.0.0
+
+The first version, for testing.
+
+**New**
+- Three ayahs and one hadith each day, in order, from the surah you choose
+- Two tarjumahs, Kanzul Irfan and Kanzul Iman; one tap switches between them
+- Tafsir for every ayah: Sirat al-Jinan in Urdu; in English the Kanzul Irfan commentary, or Ibn Kathir where it has no note
+- 365 hadith from Sahih al-Bukhari and Sahih Muslim
+- A daily reminder at your time, and an evening one only if you haven't finished
+- English and Urdu, with adjustable Arabic text size
+- Progress, streak and saved ayahs and hadith
+- Works without internet; no account needed
+
+**Please test**
+1. Set the reminder two minutes ahead and lock the phone. Does it arrive?
+2. Restart the phone, don't open the app, and wait for the next reminder.
+3. Finish all four items. The evening reminder should stay silent.
+4. Switch to Urdu and read one full tafsir. Is anything cut off or hard to read?
+
+If reminders are late or missing, open Settings in the app: it shows what your phone is blocking.

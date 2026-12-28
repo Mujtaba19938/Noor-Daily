@@ -1,0 +1,279 @@
+{
+  "@@locale": "en",
+  "appName": "Noor Daily",
+  "back": "Back",
+  "next": "Next",
+  "start": "Start reading",
+  "getStarted": "Get started",
+  "cancel": "Cancel",
+  "retry": "Try again",
+  "loadFailed": "This text could not be opened.",
+  "welcomeTitle": "A little Quran and hadith, every day",
+  "welcomeBody": "Three ayahs with tarjumah and tafsir, and one hadith. A few minutes a day, at your own pace.",
+  "placeTitle": "Where would you like to begin?",
+  "placeBody": "You read in order from here. If you miss a day, nothing is skipped.",
+  "languageLabel": "Language",
+  "startFrom": "Start from",
+  "timeTitle": "When should we remind you?",
+  "timeBody": "Choose a time when you usually have a few quiet minutes.",
+  "dailyReminder": "Daily reminder",
+  "eveningNudge": "Evening reminder",
+  "eveningNudgeBody": "Only if you haven’t finished today",
+  "allowReminders": "Allow notifications and start",
+  "salam": "Assalamu Alaikum",
+  "todaysGoal": "Today's goal",
+  "goalBody": "3 ayahs and 1 hadith",
+  "readLabel": "Read",
+  "readOf": "{done} of {total}",
+  "@readOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "streakLabel": "Streak",
+  "days": "{count, plural, =1{1 day} other{{count} days}}",
+  "@days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startReading": "Start reading",
+  "continueReading": "Continue reading",
+  "readAgain": "Read again",
+  "todaysAyahs": "Today's ayahs",
+  "todaysHadith": "Today's hadith",
+  "ayahName": "{surah} · Ayah {number}",
+  "@ayahName": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "ayah": "Ayah {number}",
+  "@ayah": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "hadith": "Hadith",
+  "done": "Read",
+  "notDone": "Not read yet",
+  "home": "Home",
+  "progress": "Progress",
+  "settings": "Settings",
+  "stepOf": "{step} of {total}",
+  "@stepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tarjumah": "Tarjumah",
+  "tafsir": "Tafsir",
+  "translation": "Translation",
+  "kanzulIrfan": "Kanzul Irfan",
+  "kanzulIman": "Kanzul Iman",
+  "jinan": "Sirat al-Jinan",
+  "irfanNotes": "Kanzul Irfan commentary",
+  "ibnKathir": "Ibn Kathir (abridged)",
+  "covers": "{source} on ayahs {from}–{to}",
+  "@covers": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "noTafsir": "The source has no tafsir for this ayah.",
+  "readFullTafsir": "Read full tafsir",
+  "showLess": "Show less",
+  "markRead": "Mark as read",
+  "nextItem": "Next",
+  "finish": "Finish",
+  "save": "Save",
+  "unsave": "Remove from saved",
+  "bukhari": "Sahih al-Bukhari {number}",
+  "@bukhari": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "muslim": "Sahih Muslim {number}",
+  "@muslim": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "completeTitle": "Today is complete",
+  "completeBody": "May Allah accept it from you. Your next ayahs will be ready tomorrow.",
+  "khatmTitle": "You have reached the end of the Quran",
+  "khatmBody": "May Allah accept it from you. From tomorrow you continue from Al-Fatihah.",
+  "backHome": "Back to home",
+  "ayahsReadLabel": "ayahs read",
+  "ofTotal": "of {total}",
+  "@ofTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "currentStreak": "Current streak",
+  "last30": "Last 30 days",
+  "daysFinished": "{count, plural, =1{1 day finished} other{{count} days finished}}",
+  "@daysFinished": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saved": "Saved",
+  "savedEmpty": "Tap the bookmark while reading to keep an ayah or hadith here.",
+  "reading": "Reading",
+  "reminders": "Reminders",
+  "about": "About",
+  "preferredTarjumah": "Tarjumah shown first",
+  "arabicSize": "Arabic text size",
+  "position": "Place in the Quran",
+  "moveNow": "You will continue from {place}. Your streak and saved items stay.",
+  "@moveNow": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "moveTomorrow": "Today is already complete. From tomorrow you will continue from {place}.",
+  "@moveTomorrow": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseSurah": "Choose a surah",
+  "searchSurah": "Search by name or number",
+  "noSurah": "No surah matches your search.",
+  "ayahCount": "{count} ayahs",
+  "@ayahCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseAyah": "Choose an ayah",
+  "time": "Time",
+  "notificationsOff": "Notifications are turned off",
+  "notificationsOffBody": "Android is blocking reminders from this app. Tap to allow them.",
+  "inexact": "Reminders may arrive late",
+  "inexactBody": "Tap to allow exact alarms, so that they arrive on time.",
+  "remindersReady": "Reminders are ready",
+  "remindersReadyBody": "If they still don’t arrive, turn off battery optimisation for Noor Daily in your phone’s settings.",
+  "sources": "Sources and credits",
+  "licences": "Open-source licences",
+  "sourcesQuran": "Quran text",
+  "sourcesQuranBody": "Uthmani script, from Quran.com.",
+  "sourcesTarjumahBody": "Kanzul Iman by Imam Ahmad Raza Khan and Kanzul Irfan by Mufti Muhammad Qasim Attari, from the Dawat-e-Islami website, in Urdu and English.",
+  "sourcesTafsirBody": "Urdu: Sirat al-Jinan by Mufti Muhammad Qasim Attari, from the Dawat-e-Islami website. English: the Kanzul Irfan commentary from the same website. Where it has no note on an ayah, the abridged Tafsir Ibn Kathir from Quran.com is shown.",
+  "sourcesHadithBody": "365 hadith selected from Sahih al-Bukhari and Sahih Muslim, from the open hadith-api collection.",
+  "sourcesNote": "The texts belong to their publishers. For rulings and difficult passages, please ask a scholar.",
+  "channelName": "Daily reading",
+  "reminderTitle": "Today's hadith and three ayahs",
+  "nudgeTitle": "Today’s reading is still waiting",
+  "appLanguage": "App language",
+  "tarjumahLanguage": "Tarjumah language",
+  "tarjumahLanguageBody": "Also for the hadith translation",
+  "tafsirLanguage": "Tafsir language",
+  "listen": "Listen",
+  "pause": "Pause",
+  "continueListening": "Continue listening",
+  "skipPart": "Skip",
+  "recitation": "Recitation",
+  "noVoice": "This phone has no {language} voice yet. Add it, then press play.",
+  "@noVoice": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceSettings": "Voice settings",
+  "noSound": "This could not be played. Press play to try again.",
+  "sourcesRecitation": "Recitation",
+  "sourcesRecitationBody": "Mishary Rashid Alafasy, from EveryAyah.com. The tarjumah and tafsir are read by your phone’s own voice, which leaves out Quran phrases and book references.",
+  "listeningChannel": "Listening",
+  "checkForUpdates": "Check for updates",
+  "checkingForUpdates": "Checking…",
+  "installedVersion": "Version {version}",
+  "@installedVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "upToDate": "Version {version} is the latest",
+  "@upToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateFailed": "Could not check. Are you connected to the internet?",
+  "updateAvailable": "Version {version} is available",
+  "@updateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateBody": "{size} MB, best on Wi-Fi. Your progress stays.",
+  "@updateBody": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "updateTap": "Tap to download it ({size} MB)",
+  "@updateTap": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "updateNow": "Download update",
+  "updateLater": "Later"
+}

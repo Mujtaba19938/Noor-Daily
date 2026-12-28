@@ -1,0 +1,94 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:noor_daily/features/onboarding/onboarding_screen.dart';
+import 'package:noor_daily/features/reading/reading_screen.dart';
+import 'package:noor_daily/features/shell.dart';
+import 'package:noor_daily/features/updates/update_check.dart';
+import 'package:noor_daily/l10n/strings.dart';
+import 'package:noor_daily/state.dart';
+import 'package:noor_daily/theme/app_theme.dart';
+
+class NoorDailyApp extends ConsumerStatefulWidget {
+  const new({super.key});
+
+  @override
+  ConsumerState<NoorDailyApp> createState() => _NoorDailyAppState();
+}
+
+class _NoorDailyAppState extends ConsumerState<NoorDailyApp> {
+  final _navigator = GlobalKey<NavigatorState>();
+  late final AppLifecycleListener _lifecycle;
+  late final StreamSubscription<void> _taps;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _refresh);
+    final gateway = ref.read(reminderGatewayProvider);
+    _taps = gateway.taps.listen((_) => _openReading());
+    unawaited(
+      gateway.openedFromReminder().then((opened) {
+        if (opened && mounted) _openReading();
+      }),
+    );
+    unawaited(ref.read(reminderServiceProvider).refresh());
+    // Not while the first page is being built.
+    unawaited(Future(_checkForUpdate));
+  }
+
+  Future<void> _checkForUpdate() async {
+    if (!mounted || !ref.read(settingsProvider).onboarded) return;
+    await ref.read(updateCheckProvider.notifier).checkQuietly();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    unawaited(_taps.cancel());
+    super.dispose();
+  }
+
+  /// The day, the permissions or the time zone may have changed meanwhile.
+  void _refresh() {
+    unawaited(ref.read(progressProvider.notifier).refresh());
+    ref.invalidate(reminderAccessProvider);
+    unawaited(ref.read(reminderServiceProvider).refresh());
+    unawaited(_checkForUpdate());
+  }
+
+  void _openReading() {
+    if (!ref.read(settingsProvider).onboarded) return;
+    unawaited(ref.read(progressProvider.notifier).refresh());
+    _navigator.currentState?.popUntil((route) => route.isFirst);
+    _navigator.currentState?.push(ReadingScreen.route());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref
+      ..listen(progressProvider, (_, _) => ref.read(reminderServiceProvider).refresh())
+      ..listen(settingsProvider, (_, _) => ref.read(reminderServiceProvider).refresh());
+    final (language, onboarded) = ref.watch(
+      settingsProvider.select((s) => (s.language, s.onboarded)),
+    );
+    return AnnotatedRegion(
+      value: SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: Colors.transparent,
+      ),
+      child: MaterialApp(
+        navigatorKey: _navigator,
+        debugShowCheckedModeBanner: false,
+        onGenerateTitle: (context) => Strings.of(context).appName,
+        theme: appTheme(language),
+        locale: Locale(language.name),
+        supportedLocales: Strings.supportedLocales,
+        localizationsDelegates: const [Strings.delegate, ...GlobalMaterialLocalizations.delegates],
+        home: onboarded ? const Shell() : const OnboardingScreen(),
+      ),
+    );
+  }
+}
