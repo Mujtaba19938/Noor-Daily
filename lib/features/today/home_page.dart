@@ -5,6 +5,7 @@ import 'package:noor_daily/domain/day.dart';
 import 'package:noor_daily/domain/progress.dart';
 import 'package:noor_daily/features/labels.dart';
 import 'package:noor_daily/features/reading/reading_screen.dart';
+import 'package:noor_daily/features/theme_reveal.dart';
 import 'package:noor_daily/features/updates/update_views.dart';
 import 'package:noor_daily/features/voice/voice_views.dart';
 import 'package:noor_daily/l10n/strings.dart';
@@ -29,9 +30,9 @@ class HomePage extends ConsumerWidget {
       children: [
         Row(
           children: [
-            IconDisc(
+            const IconDisc(
               size: 48,
-              child: CustomPaint(size: const Size.square(22), painter: _MoonPainter()),
+              child: CustomPaint(size: Size.square(22), painter: _MoonPainter()),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -46,6 +47,8 @@ class HomePage extends ConsumerWidget {
                 ],
               ),
             ),
+            const _ModeButton(),
+            const SizedBox(width: 8),
             RoundButton(
               icon: Icons.notifications_none_rounded,
               label: strings.reminders,
@@ -69,11 +72,29 @@ class HomePage extends ConsumerWidget {
   }
 }
 
+/// A sun in the dark mode and a moon in the light one.
+class _ModeButton extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = Strings.of(context);
+    final dark = ref.watch(settingsProvider.select((s) => s.dark));
+    return RoundButton(
+      icon: dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+      label: dark ? strings.lightMode : strings.darkMode,
+      onPressed: () => changeMode(context, ref, dark: !dark, button: context),
+    );
+  }
+}
+
 class _MoonPainter extends CustomPainter {
+  const new();
+
   @override
   void paint(Canvas canvas, Size size) => canvas.drawPath(
     crescent(size.center(Offset.zero), size.width / 2),
-    Paint()..color = AppColors.text,
+    Paint()..color = AppColors.onColour,
   );
 
   @override
@@ -89,6 +110,10 @@ class _GoalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    return OnColour(language: strings.language, builder: (context) => _build(context, strings));
+  }
+
+  Widget _build(BuildContext context, Strings strings) {
     const total = Progress.itemsPerDay;
     return Container(
       decoration: BoxDecoration(
@@ -116,7 +141,7 @@ class _GoalCard extends StatelessWidget {
                       shape: BoxShape.circle,
                       color: AppColors.night.withValues(alpha: 0.35),
                     ),
-                    child: const Icon(Icons.track_changes_rounded, color: AppColors.text),
+                    child: Icon(Icons.track_changes_rounded, color: context.colors.text),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -189,12 +214,12 @@ class _Stat extends StatelessWidget {
     child: Column(
       crossAxisAlignment: icon == null ? CrossAxisAlignment.start : CrossAxisAlignment.end,
       children: [
-        Text(label, style: context.text.bodySmall!.copyWith(color: AppColors.text)),
+        Text(label, style: context.text.bodySmall!.copyWith(color: context.colors.text)),
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 19, color: AppColors.gold),
+              Icon(icon, size: 19, color: context.colors.gold),
               const SizedBox(width: 4),
             ],
             Text(value, style: context.text.titleMedium),
@@ -210,7 +235,7 @@ class _CardPatternPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) =>
-      paintGirih(canvas, Offset.zero & size, cell: 48, opacity: 0.2);
+      paintGirih(canvas, Offset.zero & size, cell: 48, opacity: 0.2, color: AppColors.dark.accent);
 
   @override
   bool shouldRepaint(_CardPatternPainter oldDelegate) => false;
@@ -278,7 +303,7 @@ class _ReadMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Icon(
     read ? Icons.check_circle_rounded : Icons.circle_outlined,
-    color: read ? AppColors.mint : AppColors.outline,
+    color: read ? context.colors.accent : context.colors.outline,
     semanticLabel: read ? Strings.of(context).done : Strings.of(context).notDone,
   );
 }
@@ -319,7 +344,7 @@ class _AyahCard extends ConsumerWidget {
                       _withoutNotes(placed?.ayah.tarjumahs[(language, tarjumah)] ?? ''),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: context.text.bodyMedium!.copyWith(color: AppColors.textSoft),
+                      style: context.text.bodyMedium!.copyWith(color: context.colors.textSoft),
                     ),
                   ),
                 ),
@@ -354,10 +379,7 @@ class _HadithCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              IconDisc(
-                filled: !read,
-                child: const Icon(Icons.wb_twilight_rounded, size: 22, color: AppColors.text),
-              ),
+              IconDisc(filled: !read, child: const Icon(Icons.wb_twilight_rounded, size: 22)),
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
@@ -381,7 +403,7 @@ class _HadithCard extends ConsumerWidget {
                 hadith == null ? '' : reminderText(hadith, language),
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,
-                style: context.text.bodyLarge!.copyWith(color: const Color(0xFFD5E3EA)),
+                style: context.text.bodyLarge!.copyWith(color: context.colors.textBody),
               ),
             ),
           ),

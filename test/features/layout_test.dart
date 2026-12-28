@@ -58,9 +58,20 @@ void main() {
         await phone.tapText(strings.next);
         await scrollThrough();
         await phone.tapText(strings.allowReminders);
+        await phone.tapTooltip(strings.lightMode);
         phone.now = phone.now.add(const Duration(hours: 1));
         await phone.resume();
-        expect(find.text(strings.updateNow), findsOneWidget);
+        await phone.scrollTo(find.text(strings.updateNow));
+        await tester.tap(find.text(strings.updateNow));
+        await tester.pump();
+        expect(find.text(strings.updateStop), findsOneWidget);
+        phone.updates.breakOff();
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(strings.updateContinue));
+        await tester.pump();
+        phone.updates.finish();
+        await tester.pumpAndSettle();
+        expect(find.text(strings.updateInstall), findsOneWidget);
         phone.recordings.offline = true;
         await phone.scrollTo(find.text(strings.voiceDownload));
         await phone.tapText(strings.voiceDownload);
@@ -81,6 +92,12 @@ void main() {
         await phone.tapText(strings.sources);
         await scrollThrough();
         await phone.tapTooltip(strings.back);
+        // It lies above the end of the page.
+        await tester.scrollUntilVisible(
+          find.text(strings.position),
+          -150,
+          scrollable: find.byType(Scrollable).first,
+        );
         await phone.tapText(strings.position);
         await phone.tap(find.text(FakeContent.index.surahs.first.nameIn(language)));
         expect(find.text(strings.chooseAyah), findsOneWidget);
@@ -109,32 +126,39 @@ void main() {
       });
     }
 
-    testWidgets('buttons are labelled and large enough in ${language.name}', (tester) async {
-      final handle = tester.ensureSemantics();
-      final phone = TestPhone(tester);
-      await phone.start(settings: Settings(onboarded: true, language: language));
-      final strings = lookupStrings(Locale(language.name));
-      for (final page in [strings.home, strings.progress, strings.settings]) {
-        await phone.tapTab(page);
-        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-        // Both languages share their colours. The check samples pixels, and
-        // can't tell thin Nastaliq strokes from the gradient behind them.
-        if (language == Language.en) {
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
-        }
-      }
-      await phone.scrollTo(find.text(strings.voice));
-      await phone.tapText(strings.voice);
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await phone.tapTooltip(strings.back);
-      await phone.tapTab(strings.home);
-      await phone.tapText(strings.startReading);
-      await phone.tapTooltip(strings.listen);
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      handle.dispose();
-    });
+    for (final dark in [true, false]) {
+      testWidgets(
+        'buttons are labelled and large enough in ${language.name}, ${dark ? 'dark' : 'light'}',
+        (tester) async {
+          final handle = tester.ensureSemantics();
+          final phone = TestPhone(tester);
+          await phone.start(
+            settings: Settings(onboarded: true, language: language, dark: dark),
+          );
+          final strings = lookupStrings(Locale(language.name));
+          for (final page in [strings.home, strings.progress, strings.settings]) {
+            await phone.tapTab(page);
+            await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+            await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+            // Both languages share their colours. The check samples pixels, and
+            // can't tell thin Nastaliq strokes from the gradient behind them.
+            if (language == Language.en) {
+              await expectLater(tester, meetsGuideline(textContrastGuideline));
+            }
+          }
+          await phone.scrollTo(find.text(strings.voice));
+          await phone.tapText(strings.voice);
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await phone.tapTooltip(strings.back);
+          await phone.tapTab(strings.home);
+          await phone.tapText(strings.startReading);
+          await phone.tapTooltip(strings.listen);
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          handle.dispose();
+        },
+      );
+    }
   }
 }

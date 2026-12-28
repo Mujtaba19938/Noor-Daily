@@ -2,14 +2,16 @@ package com.noordaily.noor_daily
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
 import android.provider.Settings
+import android.view.WindowManager
+import androidx.core.content.FileProvider
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
 
 class MainActivity : AudioServiceActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -25,7 +27,12 @@ class MainActivity : AudioServiceActivity() {
                         result.success(packageManager.getPackageInfo(packageName, 0).versionName)
                     // Too large for the phone's backup, and easy to download again.
                     "recordingsFolder" -> result.success("${noBackupFilesDir.path}/voice")
-                    "openLink" -> openLink(call.arguments as String, result)
+                    "updatesFolder" -> result.success("${cacheDir.path}/updates")
+                    "install" -> install(call.arguments as String, result)
+                    "keepScreenOn" -> {
+                        keepScreenOn(call.arguments as Boolean)
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -45,13 +52,28 @@ class MainActivity : AudioServiceActivity() {
         }
     }
 
-    private fun openLink(link: String, result: MethodChannel.Result) {
+    /** Opens Android's own question whether to install the downloaded app. */
+    private fun install(path: String, result: MethodChannel.Result) {
+        val file = File(path)
+        if (!file.isFile) return result.error("no_file", null, null)
         try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)))
+            startActivity(
+                Intent(Intent.ACTION_VIEW)
+                    .setDataAndType(
+                        FileProvider.getUriForFile(this, "$packageName.updates", file),
+                        "application/vnd.android.package-archive",
+                    )
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+            )
             result.success(null)
         } catch (_: ActivityNotFoundException) {
-            result.error("no_browser", null, null)
+            result.error("no_installer", null, null)
         }
+    }
+
+    private fun keepScreenOn(on: Boolean) {
+        val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        if (on) window.addFlags(flag) else window.clearFlags(flag)
     }
 
     private fun openVoiceSettings() {

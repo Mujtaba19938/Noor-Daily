@@ -94,7 +94,7 @@ class _AyahViewState extends ConsumerState<AyahView> {
         header: true,
         child: Row(
           children: [
-            const Icon(Icons.auto_stories_outlined, size: 20, color: AppColors.mint),
+            Icon(Icons.auto_stories_outlined, size: 20, color: context.colors.accent),
             const SizedBox(width: 10),
             Text(strings.tafsir, style: context.text.titleLarge),
           ],
@@ -117,7 +117,7 @@ class _AyahViewState extends ConsumerState<AyahView> {
             icon: Icon(_expanded ? Icons.expand_less : Icons.expand_more),
             label: Text(_expanded ? strings.showLess : strings.readFullTafsir),
             style: TextButton.styleFrom(
-              foregroundColor: AppColors.mint,
+              foregroundColor: context.colors.accent,
               textStyle: context.text.labelLarge,
               minimumSize: const Size(48, 48),
             ),
@@ -194,6 +194,7 @@ class _TarjumahCard extends StatelessWidget {
                 context.text.bodyLarge!.copyWith(
                   fontSize: context.text.bodyLarge!.fontSize! * 1.08,
                 ),
+                context.colors,
               ),
             ),
           ),
@@ -217,7 +218,9 @@ class _Choice extends StatelessWidget {
     button: true,
     child: Material(
       color: selected ? AppColors.tealDeep : Colors.transparent,
-      shape: StadiumBorder(side: BorderSide(color: selected ? AppColors.teal : AppColors.outline)),
+      shape: StadiumBorder(
+        side: BorderSide(color: selected ? AppColors.teal : context.colors.outline),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -229,7 +232,7 @@ class _Choice extends StatelessWidget {
             label,
             textAlign: TextAlign.center,
             style: context.text.titleSmall!.copyWith(
-              color: selected ? AppColors.text : AppColors.textSoft,
+              color: selected ? AppColors.onColour : context.colors.textSoft,
             ),
           ),
         ),
@@ -264,7 +267,7 @@ class HadithView extends ConsumerWidget {
               children: [
                 Text(
                   strings.translation,
-                  style: context.text.titleSmall!.copyWith(color: AppColors.mint),
+                  style: context.text.titleSmall!.copyWith(color: context.colors.accent),
                 ),
                 const SizedBox(height: 8),
                 SizedBox(
@@ -278,7 +281,7 @@ class HadithView extends ConsumerWidget {
                 const SizedBox(height: 16),
                 Text(
                   strings.reference(value[index]),
-                  style: context.text.titleSmall!.copyWith(color: AppColors.gold),
+                  style: context.text.titleSmall!.copyWith(color: context.colors.gold),
                 ),
               ],
             ),

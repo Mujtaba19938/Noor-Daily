@@ -530,4 +530,50 @@ class StringsUr extends Strings {
 
   @override
   String get sourcesVoice => 'ترجمہ اور تفسیر کی آواز';
+
+  @override
+  String updateDownloading(String version) {
+    return 'ورژن $version ڈاؤن لوڈ ہو رہا ہے';
+  }
+
+  @override
+  String updatePercent(int percent, int size) {
+    return '$size MB میں سے $percent%۔ ایپ کھلی رکھیں۔';
+  }
+
+  @override
+  String get updateStop => 'روکیں';
+
+  @override
+  String updateReady(String version) {
+    return 'ورژن $version تیار ہے';
+  }
+
+  @override
+  String get updateReadyBody =>
+      'انسٹال دبائیں، پھر تصدیق کریں۔ پہلی بار اینڈرائیڈ نور ڈیلی کو ایپس انسٹال کرنے کی اجازت مانگے گا۔';
+
+  @override
+  String get updateInstall => 'انسٹال کریں';
+
+  @override
+  String get updateBroken => 'ڈاؤن لوڈ رک گیا۔ کیا انٹرنیٹ چل رہا ہے؟ یہ وہیں سے جاری رہے گا۔';
+
+  @override
+  String get updateContinue => 'ڈاؤن لوڈ جاری رکھیں';
+
+  @override
+  String get appearance => 'ظاہری شکل';
+
+  @override
+  String get dark => 'ڈارک';
+
+  @override
+  String get light => 'لائٹ';
+
+  @override
+  String get darkMode => 'ڈارک موڈ';
+
+  @override
+  String get lightMode => 'لائٹ موڈ';
 }

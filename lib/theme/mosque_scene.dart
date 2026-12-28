@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:noor_daily/theme/app_theme.dart';
 import 'package:noor_daily/theme/night_sky.dart';
 
 enum MosqueView {
@@ -20,18 +21,19 @@ class MosqueScene extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: CustomPaint(painter: _MosquePainter(view), size: Size.infinite),
+    child: CustomPaint(painter: _MosquePainter(view, context.colors), size: Size.infinite),
   );
 }
 
-const _silhouette = Color(0xFF00263B);
-const _archLight = Color(0xFF3C86A3);
-const _archDark = Color(0xFF14577A);
-
 class _MosquePainter extends CustomPainter {
-  const new(this.view);
+  const new(this.view, this.colors);
 
   final MosqueView view;
+  final AppColors colors;
+
+  Color get _silhouette => colors.scene.ground;
+  Color get _archDark => colors.scene.arch[0];
+  Color get _archLight => colors.scene.arch[1];
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -42,15 +44,21 @@ class _MosquePainter extends CustomPainter {
       ..drawRect(
         area,
         Paint()
-          ..shader = const LinearGradient(
+          ..shader = LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF064A72), Color(0xFF053F62), _silhouette],
-            stops: [0, 0.6, 1],
+            colors: [...colors.scene.sky, _silhouette],
+            stops: const [0, 0.6, 1],
           ).createShader(area),
       );
-    paintGirih(canvas, area, cell: 56, opacity: 0.09);
-    paintStars(canvas, Size(size.width, size.height * 0.75), count: 34, seed: 3);
+    paintGirih(canvas, area, cell: 56, opacity: 0.09, color: colors.accent);
+    paintStars(
+      canvas,
+      Size(size.width, size.height * 0.75),
+      count: 34,
+      seed: 3,
+      color: colors.star,
+    );
     switch (view) {
       case MosqueView.crescent:
         _paintCrescent(canvas, size);
@@ -114,7 +122,13 @@ class _MosquePainter extends CustomPainter {
           ).createShader(glass),
       )
       ..translate(glass.left, glass.top);
-    paintStars(canvas, Size(glass.width, glass.height * 0.6), count: 26, seed: 11);
+    paintStars(
+      canvas,
+      Size(glass.width, glass.height * 0.6),
+      count: 26,
+      seed: 11,
+      color: AppColors.dark.star,
+    );
     canvas.translate(-glass.left, -glass.top);
 
     final moon = Offset(w / 2, h * 0.34);
@@ -159,10 +173,10 @@ class _MosquePainter extends CustomPainter {
     canvas.drawPath(
       inside,
       Paint()
-        ..shader = const LinearGradient(
+        ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF0F5676), Color(0xFF24677F)],
+          colors: colors.scene.inside,
         ).createShader(Offset.zero & size),
     );
     _paintArchBand(canvas, size, peak: h * 0.13, shoulder: h * 0.4);
@@ -218,7 +232,7 @@ class _MosquePainter extends CustomPainter {
     for (final (width, colour, down) in [
       (26.0, _archDark, 8.0),
       (15.0, _archLight, 3.0),
-      (4.0, const Color(0xFF7FC0D6), -3.0),
+      (4.0, colors.scene.arch[2], -3.0),
     ]) {
       canvas.drawPath(
         path.shift(Offset(0, down)),
@@ -356,5 +370,6 @@ class _MosquePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_MosquePainter oldDelegate) => oldDelegate.view != view;
+  bool shouldRepaint(_MosquePainter oldDelegate) =>
+      oldDelegate.view != view || oldDelegate.colors != colors;
 }

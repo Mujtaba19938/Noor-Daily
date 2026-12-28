@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noor_daily/features/settings/setting_rows.dart';
 import 'package:noor_daily/features/updates/update_check.dart';
 import 'package:noor_daily/l10n/strings.dart';
-import 'package:noor_daily/state.dart';
+import 'package:noor_daily/services/updates.dart';
 import 'package:noor_daily/theme/app_theme.dart';
 import 'package:noor_daily/widgets/common.dart';
 
@@ -16,36 +16,86 @@ class UpdateCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = Strings.of(context);
-    final UpdateState(:update, :hidden) = ref.watch(updateCheckProvider);
+    final UpdateState(:status, :update, :percent, :hidden) = ref.watch(updateCheckProvider);
+    final updates = ref.read(updateCheckProvider.notifier);
     if (update == null || hidden) return const SizedBox.shrink();
+    final downloading = status == UpdateStatus.downloading;
+    final (title, body, icon, action, onAction) = switch (status) {
+      UpdateStatus.ready => (
+        strings.updateReady(update.version),
+        strings.updateReadyBody,
+        Icons.install_mobile_rounded,
+        strings.updateInstall,
+        updates.install,
+      ),
+      UpdateStatus.broken => (
+        strings.updateAvailable(update.version),
+        strings.updateBroken,
+        Icons.download_rounded,
+        strings.updateContinue,
+        updates.download,
+      ),
+      _ => (
+        strings.updateAvailable(update.version),
+        strings.updateBody(update.megabytes),
+        Icons.download_rounded,
+        strings.updateNow,
+        updates.download,
+      ),
+    };
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: GlassCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(strings.updateAvailable(update.version), style: context.text.titleMedium),
-            Text(strings.updateBody(update.megabytes), style: context.text.bodySmall),
-            const SizedBox(height: 10),
-            PillButton(
-              icon: Icons.download_rounded,
-              label: strings.updateNow,
-              onPressed: () => unawaited(ref.read(updatesProvider).open(update)),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                downloading ? strings.updateDownloading(update.version) : title,
+                style: context.text.titleMedium,
+              ),
             ),
+            Text(
+              downloading ? strings.updatePercent(percent, update.megabytes) : body,
+              style: context.text.bodySmall,
+            ),
+            const SizedBox(height: 10),
+            if (downloading)
+              _Bar(percent)
+            else
+              PillButton(icon: icon, label: action, onPressed: () => unawaited(onAction())),
             TextButton(
-              onPressed: ref.read(updateCheckProvider.notifier).hide,
+              onPressed: downloading ? updates.stop : updates.hide,
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.textSoft,
+                foregroundColor: context.colors.textSoft,
                 textStyle: context.text.titleSmall,
                 minimumSize: const Size(48, 48),
               ),
-              child: Text(strings.updateLater),
+              child: Text(downloading ? strings.updateStop : strings.updateLater),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+class _Bar extends StatelessWidget {
+  const new(this.percent);
+
+  final int percent;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: LinearProgressIndicator(
+      value: percent / 100,
+      minHeight: 8,
+      borderRadius: BorderRadius.circular(4),
+      color: context.colors.accent,
+      backgroundColor: context.colors.outline,
+    ),
+  );
 }
 
 /// The settings row that checks for a new version, or downloads it.
@@ -55,15 +105,40 @@ class UpdateRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = Strings.of(context);
-    final UpdateState(:status, :update) = ref.watch(updateCheckProvider);
+    final UpdateState(:status, :update, :percent) = ref.watch(updateCheckProvider);
+    final updates = ref.read(updateCheckProvider.notifier);
     final installed = ref.watch(installedVersionProvider).value ?? '';
-    if (status == UpdateStatus.available) {
+    if (status == UpdateStatus.downloading) {
+      return Column(
+        children: [
+          SettingRow(
+            title: strings.updateDownloading(update!.version),
+            body: strings.updatePercent(percent, update.megabytes),
+            icon: Icons.downloading_rounded,
+            trailing: IconButton(
+              onPressed: updates.stop,
+              tooltip: strings.updateStop,
+              icon: Icon(Icons.close_rounded, color: context.colors.textSoft),
+            ),
+          ),
+          Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 14), child: _Bar(percent)),
+        ],
+      );
+    }
+    if (status case UpdateStatus.available || UpdateStatus.broken || UpdateStatus.ready) {
+      final ready = status == UpdateStatus.ready;
       return SettingRow(
-        title: strings.updateAvailable(update!.version),
-        body: strings.updateTap(update.megabytes),
-        icon: Icons.download_rounded,
-        trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.gold),
-        onTap: () => unawaited(ref.read(updatesProvider).open(update)),
+        title: ready
+            ? strings.updateReady(update!.version)
+            : strings.updateAvailable(update!.version),
+        body: switch (status) {
+          UpdateStatus.ready => strings.updateReadyBody,
+          UpdateStatus.broken => strings.updateBroken,
+          _ => strings.updateTap(update.megabytes),
+        },
+        icon: ready ? Icons.install_mobile_rounded : Icons.download_rounded,
+        trailing: Icon(Icons.chevron_right_rounded, color: context.colors.gold),
+        onTap: () => unawaited(ready ? updates.install() : updates.download()),
       );
     }
     return Semantics(
@@ -82,7 +157,7 @@ class UpdateRow extends ConsumerWidget {
                 dimension: 20,
                 child: CircularProgressIndicator(strokeWidth: 2.5),
               )
-            : const Icon(Icons.refresh_rounded, color: AppColors.textSoft),
+            : Icon(Icons.refresh_rounded, color: context.colors.textSoft),
         onTap: () => unawaited(ref.read(updateCheckProvider.notifier).check()),
       ),
     );

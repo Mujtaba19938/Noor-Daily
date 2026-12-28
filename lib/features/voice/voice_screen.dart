@@ -107,7 +107,7 @@ Future<void> _askToDelete(
   final yes = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      backgroundColor: AppColors.surfaceRaised,
+      backgroundColor: context.colors.surfaceRaised,
       content: Text(question, style: context.text.bodyLarge),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(strings.cancel)),
@@ -130,7 +130,7 @@ class _Notice extends StatelessWidget {
   Widget build(BuildContext context) => GlassCard(
     child: Row(
       children: [
-        const Icon(Icons.info_outline_rounded, color: AppColors.gold),
+        Icon(Icons.info_outline_rounded, color: context.colors.gold),
         const SizedBox(width: 12),
         Expanded(
           child: Semantics(liveRegion: true, child: Text(text, style: context.text.bodyMedium)),
@@ -163,8 +163,8 @@ class _Progress extends StatelessWidget {
       value: state.total == 0 ? null : (state.done / state.total).clamp(0, 1),
       minHeight: 5,
       borderRadius: BorderRadius.circular(3),
-      color: AppColors.mint,
-      backgroundColor: AppColors.outline,
+      color: context.colors.accent,
+      backgroundColor: context.colors.outline,
     ),
   );
 }
@@ -253,7 +253,7 @@ class _SurahRow extends ConsumerWidget {
                 IconButton(
                   onPressed: act,
                   tooltip: '$label: $name',
-                  icon: Icon(icon, color: AppColors.mint),
+                  icon: Icon(icon, color: context.colors.accent),
                 ),
               ],
             ),

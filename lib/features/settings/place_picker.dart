@@ -64,13 +64,13 @@ class _SurahScreenState extends ConsumerState<_SurahScreen> {
                   style: context.text.bodyLarge,
                   decoration: InputDecoration(
                     hintText: strings.searchSurah,
-                    hintStyle: context.text.bodyMedium!.copyWith(color: AppColors.textSoft),
+                    hintStyle: context.text.bodyMedium!.copyWith(color: context.colors.textSoft),
                     prefixIcon: const Icon(Icons.search_rounded),
                     filled: true,
-                    fillColor: AppColors.surface,
+                    fillColor: context.colors.surface,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(28),
-                      borderSide: const BorderSide(color: AppColors.outline),
+                      borderSide: BorderSide(color: context.colors.outline),
                     ),
                   ),
                 ),
@@ -156,7 +156,7 @@ class _AyahSheet extends StatelessWidget {
                   label: strings.ayah(index + 1),
                   excludeSemantics: true,
                   child: Material(
-                    color: AppColors.surfaceRaised,
+                    color: context.colors.surfaceRaised,
                     borderRadius: BorderRadius.circular(16),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(

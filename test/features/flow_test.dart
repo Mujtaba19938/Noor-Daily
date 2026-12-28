@@ -301,8 +301,6 @@ void main() {
     phone.updates.newest = FakeUpdates.sample;
     await phone.start();
     expect(find.text('Version 1.3.0 is available'), findsOneWidget);
-    await phone.tapText('Download update');
-    expect(phone.updates.opened, ['1.3.0']);
     await phone.tapText('Later');
     expect(find.text('Version 1.3.0 is available'), findsNothing);
 
@@ -330,7 +328,46 @@ void main() {
     phone.updates.newest = FakeUpdates.sample;
     await phone.tapText('Check for updates');
     await phone.tapText('Version 1.3.0 is available');
-    expect(phone.updates.opened, ['1.3.0']);
+    expect(phone.updates.downloads, ['1.3.0']);
+    phone.updates.progress(0.5);
+    await tester.pump();
+    expect(find.textContaining('50%'), findsOneWidget);
+    phone.updates.finish();
+    await tester.pumpAndSettle();
+    await phone.tapText('Version 1.3.0 is ready');
+    expect(phone.updates.installed, ['1.3.0', '1.3.0']);
+  });
+
+  testWidgets('an update is downloaded and installed inside the app', (tester) async {
+    final phone = TestPhone(tester);
+    phone.updates.newest = FakeUpdates.sample;
+    await phone.start();
+    await phone.tapText('Download update');
+    phone.updates.progress(0.256);
+    await tester.pump();
+    expect(find.textContaining('25%'), findsOneWidget);
+
+    // Coming back to the app must not start another check.
+    phone.now = phone.now.add(const Duration(hours: 7));
+    await phone.resume();
+    expect(phone.updates.checks, 1);
+
+    phone.updates.breakOff();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('The download stopped'), findsOneWidget);
+    await phone.tapText('Continue download');
+    await phone.tapText('Stop');
+    // Stopped on purpose, so there is nothing to explain.
+    expect(find.textContaining('The download stopped'), findsNothing);
+    await phone.tapText('Download update');
+    expect(phone.updates.downloads, hasLength(3));
+
+    phone.updates.finish();
+    await tester.pumpAndSettle();
+    expect(phone.updates.installed, ['1.3.0']);
+    // For whoever closed Android's question.
+    await phone.tapText('Install');
+    expect(phone.updates.installed, hasLength(2));
   });
 
   testWidgets('does not check before the first start is finished', (tester) async {

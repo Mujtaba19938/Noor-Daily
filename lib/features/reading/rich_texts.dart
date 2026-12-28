@@ -8,7 +8,7 @@ const _arabicEnd = '\u2E29';
 final _special = RegExp('$_arabicStart([^$_arabicEnd]*)$_arabicEnd|\\[(\\d+)\\]');
 
 /// Styles the Arabic quotations and the footnote numbers within [text].
-TextSpan richSpan(String text, TextStyle style) {
+TextSpan richSpan(String text, TextStyle style, AppColors colors) {
   final spans = <InlineSpan>[];
   var end = 0;
   for (final match in _special.allMatches(text)) {
@@ -20,13 +20,13 @@ TextSpan richSpan(String text, TextStyle style) {
               text: arabic,
               style: TextStyle(
                 fontFamily: AppFonts.arabic,
-                color: AppColors.mint,
+                color: colors.accent,
                 fontSize: style.fontSize! * 1.18,
               ),
             )
           : TextSpan(
               text: '[${match.group(2)}]',
-              style: TextStyle(color: AppColors.gold, fontSize: style.fontSize! * 0.78),
+              style: TextStyle(color: colors.gold, fontSize: style.fontSize! * 0.78),
             ),
     );
     end = match.end;
@@ -54,7 +54,7 @@ class QuranText extends StatelessWidget {
       fontFamilyFallback: const [AppFonts.arabic],
       fontSize: 29 * scale,
       height: 2.15,
-      color: AppColors.text,
+      color: context.colors.text,
     ),
   );
 
@@ -79,7 +79,7 @@ class ArabicText extends StatelessWidget {
       fontFamily: AppFonts.arabic,
       fontSize: size * scale,
       height: 1.95,
-      color: AppColors.text,
+      color: context.colors.text,
     ),
   );
 }
@@ -97,12 +97,20 @@ class TafsirBlock extends StatelessWidget {
       BlockKind.heading => Padding(
         padding: const EdgeInsets.only(top: 8),
         child: Text.rich(
-          richSpan(block.text, context.text.titleMedium!.copyWith(color: AppColors.gold)),
+          richSpan(
+            block.text,
+            context.text.titleMedium!.copyWith(color: context.colors.gold),
+            context.colors,
+          ),
         ),
       ),
       BlockKind.arabic => SizedBox(width: double.infinity, child: ArabicText(block.text, size: 21)),
       BlockKind.paragraph => Text.rich(
-        richSpan(block.text, context.text.bodyLarge!.copyWith(color: const Color(0xFFDDE8ED))),
+        richSpan(
+          block.text,
+          context.text.bodyLarge!.copyWith(color: context.colors.textBody),
+          context.colors,
+        ),
       ),
     },
   );

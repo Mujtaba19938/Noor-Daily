@@ -86,3 +86,14 @@ Unpack it into `heard/`, then:
 
     python3 tool/build_voice.py sizes heard/
     python3 tool/build_voice.py index heard/ assets/content/voice_ur.json
+
+## Screenshots
+
+All screens are in [docs/screenshots](docs/screenshots/README.md). To take them
+again after a change:
+
+```
+flutter build web --release -t tool/preview.dart
+node tool/screenshots.js shots
+python3 tool/gallery.py shots docs/screenshots
+```

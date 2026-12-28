@@ -25,7 +25,7 @@ class SettingRow extends StatelessWidget {
         child: Row(
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 22, color: AppColors.mint),
+              Icon(icon, size: 22, color: context.colors.accent),
               const SizedBox(width: 14),
             ],
             Expanded(
@@ -103,7 +103,7 @@ class TimeRow extends StatelessWidget {
     trailing: Text(
       formatTime(context, value),
       textDirection: TextDirection.ltr,
-      style: appText(Language.en, 17, weight: 600, color: AppColors.mint),
+      style: appText(Language.en, 17, weight: 600, color: context.colors.accent),
     ),
   );
 }
@@ -155,10 +155,10 @@ class ChoiceRow<T extends Object> extends StatelessWidget {
           style: SegmentedButton.styleFrom(
             minimumSize: const Size(48, 48),
             textStyle: context.text.titleSmall,
-            foregroundColor: AppColors.textSoft,
-            selectedForegroundColor: AppColors.text,
+            foregroundColor: context.colors.textSoft,
+            selectedForegroundColor: AppColors.onColour,
             selectedBackgroundColor: AppColors.tealDeep,
-            side: const BorderSide(color: AppColors.outline),
+            side: BorderSide(color: context.colors.outline),
           ),
         ),
       ],

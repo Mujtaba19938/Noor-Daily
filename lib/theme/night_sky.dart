@@ -11,33 +11,52 @@ class NightSky extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
+    decoration: BoxDecoration(
       gradient: LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [Color(0xFF012A40), AppColors.night, AppColors.night],
-        stops: [0, 0.45, 1],
+        colors: [context.colors.pageTop, context.colors.page, context.colors.page],
+        stops: const [0, 0.45, 1],
       ),
     ),
-    child: CustomPaint(painter: const _SkyPainter(), child: child),
+    child: CustomPaint(painter: _SkyPainter(context.colors), child: child),
   );
 }
 
 class _SkyPainter extends CustomPainter {
-  const new();
+  const new(this.colors);
+
+  final AppColors colors;
 
   @override
   void paint(Canvas canvas, Size size) {
-    paintGirih(canvas, Offset.zero & Size(size.width, size.height * 0.5), cell: 64);
-    paintStars(canvas, Size(size.width, min(size.height * 0.3, 260)), count: 16, seed: 7);
+    paintGirih(
+      canvas,
+      Offset.zero & Size(size.width, size.height * 0.5),
+      cell: 64,
+      color: colors.accent,
+    );
+    paintStars(
+      canvas,
+      Size(size.width, min(size.height * 0.3, 260)),
+      count: 16,
+      seed: 7,
+      color: colors.star,
+    );
   }
 
   @override
-  bool shouldRepaint(_SkyPainter oldDelegate) => false;
+  bool shouldRepaint(_SkyPainter oldDelegate) => oldDelegate.colors != colors;
 }
 
 /// A lattice of eight-pointed stars that fades out downwards.
-void paintGirih(Canvas canvas, Rect area, {required double cell, double opacity = 0.07}) {
+void paintGirih(
+  Canvas canvas,
+  Rect area, {
+  required double cell,
+  required Color color,
+  double opacity = 0.07,
+}) {
   final paint = Paint()
     ..style = PaintingStyle.stroke
     ..strokeWidth = 0.8
@@ -45,8 +64,8 @@ void paintGirih(Canvas canvas, Rect area, {required double cell, double opacity 
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
       colors: [
-        AppColors.mint.withValues(alpha: opacity),
-        AppColors.mint.withValues(alpha: 0),
+        color.withValues(alpha: opacity),
+        color.withValues(alpha: 0),
       ],
     ).createShader(area);
   final path = Path();
@@ -70,13 +89,18 @@ void paintGirih(Canvas canvas, Rect area, {required double cell, double opacity 
 }
 
 /// Four-pointed stars in fixed places.
-void paintStars(Canvas canvas, Size size, {required int count, required int seed}) {
+void paintStars(
+  Canvas canvas,
+  Size size, {
+  required int count,
+  required int seed,
+  required Color color,
+}) {
   final random = Random(seed);
   for (var i = 0; i < count; i++) {
     final centre = Offset(random.nextDouble() * size.width, random.nextDouble() * size.height);
     final radius = 1.5 + random.nextDouble() * 4;
-    final paint = Paint()
-      ..color = const Color(0xFFBFE3EE).withValues(alpha: 0.15 + random.nextDouble() * 0.35);
+    final paint = Paint()..color = color.withValues(alpha: 0.15 + random.nextDouble() * 0.35);
     final path = Path()..moveTo(centre.dx, centre.dy - radius);
     for (var corner = 1; corner <= 4; corner++) {
       final angle = -pi / 2 + corner * pi / 2;

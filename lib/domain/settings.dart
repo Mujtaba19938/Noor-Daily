@@ -16,6 +16,7 @@ class Settings {
   const new({
     this.onboarded = false,
     this.language = Language.en,
+    this.dark = true,
     this.tarjumah = Tarjumah.irfan,
     this.reminderOn = true,
     this.reminder = const TimeOfDayValue(8, 0),
@@ -38,6 +39,7 @@ class Settings {
     return Settings(
       onboarded: flag('onboarded', otherwise: fallback.onboarded),
       language: Language.values.asNameMap()[json['language']] ?? fallback.language,
+      dark: flag('dark', otherwise: fallback.dark),
       // Absent in version 1.0.0, where they followed the language of the app.
       tarjumahLanguage: Language.values.asNameMap()[json['tarjumahLanguage']],
       tafsirLanguage: Language.values.asNameMap()[json['tafsirLanguage']],
@@ -55,6 +57,9 @@ class Settings {
 
   /// The language of the app itself.
   final Language language;
+
+  /// The dark mode, or else the light one.
+  final bool dark;
 
   /// Of the tarjumahs, and of the translation of a hadith.
   final Language tarjumahLanguage;
@@ -78,6 +83,7 @@ class Settings {
   Map<String, Object?> toJson() => {
     'onboarded': onboarded,
     'language': language.name,
+    'dark': dark,
     'tarjumahLanguage': tarjumahLanguage.name,
     'tafsirLanguage': tafsirLanguage.name,
     'tarjumah': tarjumah.name,
@@ -92,6 +98,7 @@ class Settings {
   Settings copyWith({
     bool? onboarded,
     Language? language,
+    bool? dark,
     Language? tarjumahLanguage,
     Language? tafsirLanguage,
     Tarjumah? tarjumah,
@@ -104,6 +111,7 @@ class Settings {
   }) => Settings(
     onboarded: onboarded ?? this.onboarded,
     language: language ?? this.language,
+    dark: dark ?? this.dark,
     tarjumahLanguage: tarjumahLanguage ?? this.tarjumahLanguage,
     tafsirLanguage: tafsirLanguage ?? this.tafsirLanguage,
     tarjumah: tarjumah ?? this.tarjumah,

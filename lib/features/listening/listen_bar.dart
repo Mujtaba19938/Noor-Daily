@@ -47,8 +47,8 @@ class ListenBar extends ConsumerWidget {
                 icon: Icon(icon, size: 30),
                 style: IconButton.styleFrom(
                   fixedSize: const Size.square(54),
-                  foregroundColor: AppColors.night,
-                  backgroundColor: AppColors.mint,
+                  foregroundColor: context.colors.page,
+                  backgroundColor: context.colors.accent,
                 ),
               ),
               const SizedBox(width: 10),
@@ -86,7 +86,11 @@ class _Status extends ConsumerWidget {
     };
     final message = Row(
       children: [
-        Icon(icon, size: 20, color: now.problem == null ? AppColors.mint : AppColors.gold),
+        Icon(
+          icon,
+          size: 20,
+          color: now.problem == null ? context.colors.accent : context.colors.gold,
+        ),
         const SizedBox(width: 12),
         Expanded(
           child: Semantics(
@@ -133,7 +137,7 @@ class _Status extends ConsumerWidget {
       TextButton(
         onPressed: onPressed,
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.mint,
+          foregroundColor: context.colors.accent,
           textStyle: context.text.titleSmall,
           minimumSize: const Size(48, 48),
         ),

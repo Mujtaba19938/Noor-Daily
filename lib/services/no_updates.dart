@@ -9,5 +9,11 @@ class NoUpdates implements Updates {
   Future<Update?> find() async => null;
 
   @override
-  Future<void> open(Update update) async {}
+  Future<void> download(Update update, void Function(double share) onProgress) async {}
+
+  @override
+  void stop() {}
+
+  @override
+  Future<void> install(Update update) async {}
 }

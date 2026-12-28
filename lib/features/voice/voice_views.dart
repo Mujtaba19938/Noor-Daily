@@ -57,7 +57,7 @@ class VoiceCard extends ConsumerWidget {
             TextButton(
               onPressed: () => unawaited(library.keepNext(keep: false)),
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.textSoft,
+                foregroundColor: context.colors.textSoft,
                 textStyle: context.text.titleSmall,
                 minimumSize: const Size(48, 48),
               ),
@@ -86,7 +86,7 @@ class VoiceRow extends ConsumerWidget {
           ? strings.voiceNone
           : strings.voiceReady,
       icon: Icons.record_voice_over_outlined,
-      trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textSoft),
+      trailing: Icon(Icons.chevron_right_rounded, color: context.colors.textSoft),
       onTap: () => Navigator.of(context).push(VoiceScreen.route()),
     );
   }

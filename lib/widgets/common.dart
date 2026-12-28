@@ -13,10 +13,10 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColors.surface.withValues(alpha: 0.82),
+    color: context.colors.surface.withValues(alpha: 0.82),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(24),
-      side: const BorderSide(color: AppColors.outline, width: 0.8),
+      side: BorderSide(color: context.colors.outline, width: 0.8),
     ),
     clipBehavior: Clip.antiAlias,
     child: InkWell(
@@ -44,36 +44,45 @@ class PillButton extends StatelessWidget {
   final bool translucent;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.transparent,
-    shape: StadiumBorder(
-      side: BorderSide(color: Colors.white.withValues(alpha: translucent ? 0.45 : 0.3)),
-    ),
-    clipBehavior: Clip.antiAlias,
-    child: Ink(
-      decoration: BoxDecoration(
-        color: translucent ? Colors.white.withValues(alpha: 0.2) : null,
-        gradient: translucent
-            ? null
-            : const LinearGradient(colors: [AppColors.tealDeep, AppColors.blue]),
-      ),
-      child: InkWell(
-        onTap: onPressed,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 54),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, size: 20, color: AppColors.text),
-                  const SizedBox(width: 10),
-                ],
-                Flexible(
-                  child: Text(label, style: context.text.labelLarge, textAlign: TextAlign.center),
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Semantics(
+      button: true,
+      child: Material(
+        color: Colors.transparent,
+        shape: StadiumBorder(
+          side: BorderSide(color: Colors.white.withValues(alpha: translucent ? 0.45 : 0.3)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          decoration: BoxDecoration(
+            color: translucent ? AppColors.night.withValues(alpha: 0.25) : null,
+            gradient: translucent
+                ? null
+                : const LinearGradient(colors: [AppColors.tealDeep, AppColors.blue]),
+          ),
+          child: InkWell(
+            onTap: onPressed,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 54),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (icon != null) ...[
+                      Icon(icon, size: 20, color: AppColors.onColour),
+                      const SizedBox(width: 10),
+                    ],
+                    Flexible(
+                      child: Text(
+                        label,
+                        style: context.text.labelLarge!.copyWith(color: AppColors.onColour),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -107,9 +116,9 @@ class RoundButton extends StatelessWidget {
     icon: Icon(icon, size: 21),
     style: IconButton.styleFrom(
       fixedSize: const Size.square(48),
-      foregroundColor: selected ? AppColors.gold : AppColors.text,
-      backgroundColor: AppColors.surface.withValues(alpha: 0.7),
-      side: const BorderSide(color: AppColors.outline),
+      foregroundColor: selected ? context.colors.gold : context.colors.text,
+      backgroundColor: context.colors.surface.withValues(alpha: 0.7),
+      side: BorderSide(color: context.colors.outline),
     ),
   );
 }
@@ -129,7 +138,7 @@ class IconDisc extends StatelessWidget {
     alignment: Alignment.center,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      border: filled ? null : Border.all(color: AppColors.outline),
+      border: filled ? null : Border.all(color: context.colors.outline),
       gradient: filled
           ? const LinearGradient(
               begin: Alignment.topLeft,
@@ -138,7 +147,13 @@ class IconDisc extends StatelessWidget {
             )
           : null,
     ),
-    child: child,
+    child: DefaultTextStyle.merge(
+      style: TextStyle(color: filled ? AppColors.onColour : context.colors.text),
+      child: IconTheme.merge(
+        data: IconThemeData(color: filled ? AppColors.onColour : context.colors.text),
+        child: child,
+      ),
+    ),
   );
 }
 

@@ -205,11 +205,11 @@ class _Steps extends StatelessWidget {
                         color: progress.isRead(item)
                             ? AppColors.teal
                             : item == current
-                            ? AppColors.text
-                            : AppColors.outline,
+                            ? context.colors.text
+                            : context.colors.outline,
                         borderRadius: BorderRadius.circular(3),
                         border: item == current && progress.isRead(item)
-                            ? Border.all(color: AppColors.mint)
+                            ? Border.all(color: context.colors.accent)
                             : null,
                       ),
                     ),

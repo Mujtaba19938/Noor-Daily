@@ -35,7 +35,7 @@ class CompletionScreen extends ConsumerWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.local_fire_department_rounded, color: AppColors.gold),
+                Icon(Icons.local_fire_department_rounded, color: context.colors.gold),
                 const SizedBox(width: 10),
                 Text('${strings.streakLabel}: ${strings.days(streak)}'),
               ],

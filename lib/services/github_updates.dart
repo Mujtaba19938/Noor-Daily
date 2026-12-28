@@ -3,10 +3,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:noor_daily/services/update_file.dart';
 import 'package:noor_daily/services/updates.dart';
 
 class GitHubUpdates implements Updates {
   static const _phone = MethodChannel('com.noordaily.app/phone');
+
+  final _file = UpdateFile(() async => (await _phone.invokeMethod<String>('updatesFolder'))!);
 
   @override
   Future<String> installedVersion() async => (await _phone.invokeMethod<String>('version'))!;
@@ -16,7 +19,10 @@ class GitHubUpdates implements Updates {
     final installed = await installedVersion();
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
     try {
-      return await _find(client, installed).timeout(const Duration(seconds: 20));
+      final update = await _find(client, installed).timeout(const Duration(seconds: 20));
+      // Once installed, its file only takes up space.
+      if (update == null) await _file.clear();
+      return update;
     } finally {
       client.close(force: true);
     }
@@ -38,5 +44,20 @@ class GitHubUpdates implements Updates {
   }
 
   @override
-  Future<void> open(Update update) => _phone.invokeMethod('openLink', '${update.link}');
+  Future<void> download(Update update, void Function(double share) onProgress) async {
+    // The phone would pause the app soon after its screen goes dark.
+    await _phone.invokeMethod<void>('keepScreenOn', true);
+    try {
+      await _file.fetch(update, onProgress);
+    } finally {
+      await _phone.invokeMethod<void>('keepScreenOn', false);
+    }
+  }
+
+  @override
+  void stop() => _file.stop();
+
+  @override
+  Future<void> install(Update update) async =>
+      await _phone.invokeMethod('install', await _file.path(update));
 }

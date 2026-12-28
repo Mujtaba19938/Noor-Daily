@@ -332,5 +332,42 @@
   },
   "voiceNone": "Not downloaded yet",
   "sourcesVoiceBody": "Urdu: the recordings of Kanzul Irfan, Kanzul Iman and Sirat al-Jinan on the Dawat-e-Islami website. English: your phone’s own voice, which leaves out Quran phrases and book references.",
-  "sourcesVoice": "Tarjumah and tafsir read aloud"
+  "sourcesVoice": "Tarjumah and tafsir read aloud",
+  "updateDownloading": "Downloading version {version}",
+  "@updateDownloading": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updatePercent": "{percent}% of {size} MB. Keep the app open.",
+  "@updatePercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "updateStop": "Stop",
+  "updateReady": "Version {version} is ready",
+  "@updateReady": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateReadyBody": "Tap Install, then confirm. The first time, Android asks you to allow Noor Daily to install apps.",
+  "updateInstall": "Install",
+  "updateBroken": "The download stopped. Are you connected to the internet? It goes on where it ended.",
+  "updateContinue": "Continue download",
+  "appearance": "Appearance",
+  "dark": "Dark",
+  "light": "Light",
+  "darkMode": "Dark mode",
+  "lightMode": "Light mode"
 }

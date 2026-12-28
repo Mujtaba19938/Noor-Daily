@@ -29,14 +29,14 @@ class ScenePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFF00263B),
+    backgroundColor: context.colors.scene.ground,
     body: DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF00263B), Color(0xFF00263B), AppColors.night],
-          stops: [0, 0.55, 1],
+          colors: [context.colors.scene.ground, context.colors.scene.ground, context.colors.page],
+          stops: const [0, 0.55, 1],
         ),
       ),
       child: Column(
@@ -69,7 +69,7 @@ class ScenePage extends StatelessWidget {
                       const SizedBox(height: 10),
                       Text(
                         body,
-                        style: context.text.bodyMedium!.copyWith(color: AppColors.textSoft),
+                        style: context.text.bodyMedium!.copyWith(color: context.colors.textSoft),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 20),

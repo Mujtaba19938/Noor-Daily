@@ -8,6 +8,7 @@ import 'package:noor_daily/features/reading/rich_texts.dart';
 import 'package:noor_daily/features/settings/place_picker.dart';
 import 'package:noor_daily/features/settings/setting_rows.dart';
 import 'package:noor_daily/features/settings/sources_screen.dart';
+import 'package:noor_daily/features/theme_reveal.dart';
 import 'package:noor_daily/features/updates/update_views.dart';
 import 'package:noor_daily/features/voice/voice_views.dart';
 import 'package:noor_daily/l10n/strings.dart';
@@ -102,6 +103,12 @@ class SettingsPage extends ConsumerWidget {
             selected: settings.language,
             onSelected: (language) => controller.change((s) => s.copyWith(language: language)),
           ),
+          ChoiceRow(
+            title: strings.appearance,
+            choices: {true: strings.dark, false: strings.light},
+            selected: settings.dark,
+            onSelected: (dark) => changeMode(context, ref, dark: dark),
+          ),
         ]),
         SectionTitle(strings.about),
         _SettingsCard([
@@ -109,7 +116,7 @@ class SettingsPage extends ConsumerWidget {
           SettingRow(
             title: strings.sources,
             icon: Icons.menu_book_rounded,
-            trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textSoft),
+            trailing: Icon(Icons.chevron_right_rounded, color: context.colors.textSoft),
             onTap: () => Navigator.of(context).push(SourcesScreen.route()),
           ),
         ]),
@@ -131,12 +138,12 @@ class _SettingsCard extends StatelessWidget {
       children: [
         for (final (index, row) in rows.indexed) ...[
           if (index > 0)
-            const Divider(
+            Divider(
               height: 1,
               thickness: 0.6,
               indent: 16,
               endIndent: 16,
-              color: AppColors.outline,
+              color: context.colors.outline,
             ),
           row,
         ],
@@ -166,14 +173,14 @@ class _ReminderStatus extends ConsumerWidget {
         title: strings.notificationsOff,
         body: strings.notificationsOffBody,
         icon: Icons.notifications_off_outlined,
-        trailing: const Icon(Icons.error_outline_rounded, color: AppColors.gold),
+        trailing: Icon(Icons.error_outline_rounded, color: context.colors.gold),
         onTap: () => unawaited(fix(() => gateway.requestNotifications(orOpenSettings: true))),
       ),
       ReminderAccess.inexact => SettingRow(
         title: strings.inexact,
         body: strings.inexactBody,
         icon: Icons.timelapse_rounded,
-        trailing: const Icon(Icons.error_outline_rounded, color: AppColors.gold),
+        trailing: Icon(Icons.error_outline_rounded, color: context.colors.gold),
         onTap: () => unawaited(fix(gateway.requestExactAlarms)),
       ),
       ReminderAccess.ready => SettingRow(
@@ -235,7 +242,7 @@ class _PlaceRow extends ConsumerWidget {
         behavior: SnackBarBehavior.floating,
         // Above the floating navigation.
         margin: EdgeInsets.fromLTRB(18, 0, 18, 88 + bottom),
-        backgroundColor: AppColors.surfaceRaised,
+        backgroundColor: context.colors.surfaceRaised,
         content: Text(
           style: textStyle,
           finished ? strings.moveTomorrow(name) : strings.moveNow(name),
@@ -253,7 +260,7 @@ class _PlaceRow extends ConsumerWidget {
       title: strings.position,
       body: placed == null ? '' : strings.place(placed.ref),
       icon: Icons.bookmark_added_outlined,
-      trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textSoft),
+      trailing: Icon(Icons.chevron_right_rounded, color: context.colors.textSoft),
       onTap: () => unawaited(_change(context, ref)),
     );
   }

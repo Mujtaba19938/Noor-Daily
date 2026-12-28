@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noor_daily/features/onboarding/onboarding_screen.dart';
 import 'package:noor_daily/features/reading/reading_screen.dart';
 import 'package:noor_daily/features/shell.dart';
+import 'package:noor_daily/features/theme_reveal.dart';
 import 'package:noor_daily/features/updates/update_check.dart';
 import 'package:noor_daily/features/voice/voice_library.dart';
 import 'package:noor_daily/l10n/strings.dart';
@@ -85,23 +86,26 @@ class _NoorDailyAppState extends ConsumerState<NoorDailyApp> {
     ref
       ..listen(progressProvider, (_, _) => _changed())
       ..listen(settingsProvider, (_, _) => _changed());
-    final (language, onboarded) = ref.watch(
-      settingsProvider.select((s) => (s.language, s.onboarded)),
+    final (language, onboarded, dark) = ref.watch(
+      settingsProvider.select((s) => (s.language, s.onboarded, s.dark)),
     );
     return AnnotatedRegion(
-      value: SystemUiOverlayStyle.light.copyWith(
+      value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
         statusBarColor: Colors.transparent,
         // MainActivity hides this bar. When it is swiped in, it must not be a
-        // light strip.
+        // strip of another colour.
         systemNavigationBarColor: Colors.transparent,
-        systemNavigationBarIconBrightness: Brightness.light,
+        systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
         systemNavigationBarContrastEnforced: false,
       ),
       child: MaterialApp(
         navigatorKey: _navigator,
         debugShowCheckedModeBanner: false,
         onGenerateTitle: (context) => Strings.of(context).appName,
-        theme: appTheme(language),
+        theme: appTheme(language, dark ? Brightness.dark : Brightness.light),
+        // The circle shows the change instead.
+        themeAnimationStyle: AnimationStyle.noAnimation,
+        builder: (_, child) => ThemeReveal(child: child!),
         locale: Locale(language.name),
         supportedLocales: Strings.supportedLocales,
         localizationsDelegates: const [Strings.delegate, ...GlobalMaterialLocalizations.delegates],

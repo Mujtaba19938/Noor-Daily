@@ -5,8 +5,12 @@ void main() {
   Map<String, Object?> release({String tag = 'v1.10.0', String? url, String name = 'app.apk'}) => {
     'tag_name': tag,
     'assets': [
-      {'name': 'notes.txt', 'size': 1, 'browser_download_url': '$downloads/x/notes.txt'},
-      {'name': name, 'size': 295333200, 'browser_download_url': url ?? '$downloads/$tag/app.apk'},
+      {'name': 'notes.txt', 'size': 1, 'browser_download_url': '$downloadFolder/x/notes.txt'},
+      {
+        'name': name,
+        'size': 295333200,
+        'browser_download_url': url ?? '$downloadFolder/$tag/app.apk',
+      },
     ],
   };
 
@@ -20,8 +24,9 @@ void main() {
   test('finds a newer version and its app file', () {
     final update = updateIn(release(), installed: '1.9.0')!;
     expect(update.version, '1.10.0');
+    expect(update.bytes, 295333200);
     expect(update.megabytes, 295);
-    expect(update.link, Uri.parse('$downloads/v1.10.0/app.apk'));
+    expect(update.link, Uri.parse('$downloadFolder/v1.10.0/app.apk'));
   });
 
   test('ignores the installed version and older ones', () {
@@ -39,7 +44,7 @@ void main() {
       'https://example.com/app.apk',
       'http://github.com/Mujtaba19938/Noor-Daily/releases/download/v1.10.0/app.apk',
       'https://github.com/other/Noor-Daily/releases/download/v1.10.0/app.apk',
-      '$downloads/../../../../other/app.apk',
+      '$downloadFolder/../../../../other/app.apk',
     ]) {
       expect(
         updateIn(release(url: url), installed: '1.0.0'),

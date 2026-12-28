@@ -1010,6 +1010,84 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Tarjumah and tafsir read aloud'**
   String get sourcesVoice;
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading version {version}'**
+  String updateDownloading(String version);
+
+  /// No description provided for @updatePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of {size} MB. Keep the app open.'**
+  String updatePercent(int percent, int size);
+
+  /// No description provided for @updateStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get updateStop;
+
+  /// No description provided for @updateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is ready'**
+  String updateReady(String version);
+
+  /// No description provided for @updateReadyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Install, then confirm. The first time, Android asks you to allow Noor Daily to install apps.'**
+  String get updateReadyBody;
+
+  /// No description provided for @updateInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get updateInstall;
+
+  /// No description provided for @updateBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'The download stopped. Are you connected to the internet? It goes on where it ended.'**
+  String get updateBroken;
+
+  /// No description provided for @updateContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue download'**
+  String get updateContinue;
+
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// No description provided for @dark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get dark;
+
+  /// No description provided for @light.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get light;
+
+  /// No description provided for @darkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark mode'**
+  String get darkMode;
+
+  /// No description provided for @lightMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Light mode'**
+  String get lightMode;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

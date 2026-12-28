@@ -1,3 +1,24 @@
+# Noor Daily 1.4.0
+
+**New**
+- Light mode: tap the sun or moon at the top of the home page, or choose under Settings, Appearance. The new colours spread out in a circle.
+- Updates download inside the app, with a progress bar, and Android then asks to install them. No browser needed.
+- An update that breaks off, or that you stop, goes on where it ended.
+
+**Improved**
+- "Start reading" on the green card is easier to read
+- Screen readers announce the main buttons as buttons
+
+**Good to know**
+- Version 1.4.0 itself still downloads in the browser, because the older app doesn't know the new way yet. From the next version on, it happens in the app.
+- The first time, Android asks you to allow Noor Daily to install apps.
+- The app stays dark until you change it, and remembers your choice.
+
+**Please test**
+1. Tap the sun and the moon a few times. Is the circle smooth?
+2. Read an ayah and its tafsir in light mode. Is everything easy to read?
+3. When the next version comes: does it download and install without leaving the app?
+
 # Noor Daily 1.3.1
 
 **Fixed**

@@ -132,7 +132,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             title: strings.startFrom,
             body: placed == null ? '' : strings.place(placed.ref),
             icon: Icons.menu_book_rounded,
-            trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textSoft),
+            trailing: Icon(Icons.chevron_right_rounded, color: context.colors.textSoft),
             onTap: () => unawaited(_choosePlace()),
           ),
         ],
@@ -181,7 +181,7 @@ class _Dots extends StatelessWidget {
           height: 7,
           margin: const EdgeInsets.symmetric(horizontal: 2.5),
           decoration: BoxDecoration(
-            color: i == current ? AppColors.blue : AppColors.text,
+            color: i == current ? AppColors.blue : context.colors.text,
             borderRadius: BorderRadius.circular(4),
           ),
         ),

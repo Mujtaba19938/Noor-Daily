@@ -45,7 +45,7 @@ class ProgressPage extends ConsumerWidget {
             child: SizedBox.square(
               dimension: 220,
               child: CustomPaint(
-                painter: _RingPainter(progress.ayahsRead / Progress.ayahTotal),
+                painter: _RingPainter(progress.ayahsRead / Progress.ayahTotal, context.colors),
                 child: Padding(
                   padding: const EdgeInsets.all(34),
                   child: FittedBox(
@@ -75,7 +75,7 @@ class ProgressPage extends ConsumerWidget {
           child: Row(
             children: [
               const IconDisc(
-                child: Icon(Icons.local_fire_department_rounded, color: AppColors.gold),
+                child: Icon(Icons.local_fire_department_rounded, color: AppColors.brightGold),
               ),
               const SizedBox(width: 14),
               Expanded(child: Text(strings.currentStreak, style: context.text.titleMedium)),
@@ -104,7 +104,7 @@ class ProgressPage extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Text(
               strings.savedEmpty,
-              style: context.text.bodyMedium!.copyWith(color: AppColors.textSoft),
+              style: context.text.bodyMedium!.copyWith(color: context.colors.textSoft),
             ),
           ),
         for (final key in progress.saved.reversed) ...[
@@ -117,9 +117,10 @@ class ProgressPage extends ConsumerWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  const new(this.share);
+  const new(this.share, this.colors);
 
   final double share;
+  final AppColors colors;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -128,7 +129,7 @@ class _RingPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 14
       ..strokeCap = StrokeCap.round;
-    canvas.drawArc(rect, 0, 2 * pi, false, stroke..color = AppColors.surfaceRaised);
+    canvas.drawArc(rect, 0, 2 * pi, false, stroke..color = colors.surfaceRaised);
     if (share == 0) return;
     canvas.drawArc(
       rect,
@@ -137,16 +138,17 @@ class _RingPainter extends CustomPainter {
       2 * pi * max(share, 0.004),
       false,
       stroke
-        ..shader = const LinearGradient(
+        ..shader = LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [AppColors.mint, AppColors.teal, AppColors.blue],
+          colors: [colors.accent, AppColors.teal, AppColors.blue],
         ).createShader(rect),
     );
   }
 
   @override
-  bool shouldRepaint(_RingPainter oldDelegate) => oldDelegate.share != share;
+  bool shouldRepaint(_RingPainter oldDelegate) =>
+      oldDelegate.share != share || oldDelegate.colors != colors;
 }
 
 /// The last 30 days, oldest first, ten to a row. Today is outlined.
@@ -168,12 +170,17 @@ class _MonthGrid extends StatelessWidget {
         DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
-            color: done ? AppColors.teal : AppColors.surfaceRaised,
-            border: index == days.length - 1 ? Border.all(color: AppColors.gold, width: 1.5) : null,
+            color: done ? AppColors.teal : context.colors.surfaceRaised,
+            border: index == days.length - 1
+                ? Border.all(color: context.colors.gold, width: 1.5)
+                : null,
           ),
           child: done
               ? const FittedBox(
-                  child: Padding(padding: EdgeInsets.all(5), child: Icon(Icons.check_rounded)),
+                  child: Padding(
+                    padding: EdgeInsets.all(5),
+                    child: Icon(Icons.check_rounded, color: AppColors.onColour),
+                  ),
                 )
               : null,
         ),
@@ -236,7 +243,7 @@ class _SavedCard extends ConsumerWidget {
                       item?.text ?? '',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: context.text.bodyMedium!.copyWith(color: AppColors.textSoft),
+                      style: context.text.bodyMedium!.copyWith(color: context.colors.textSoft),
                     ),
                   ),
                 ),
@@ -244,7 +251,7 @@ class _SavedCard extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: 10),
-          const Icon(Icons.bookmark_rounded, color: AppColors.gold),
+          Icon(Icons.bookmark_rounded, color: context.colors.gold),
         ],
       ),
     );

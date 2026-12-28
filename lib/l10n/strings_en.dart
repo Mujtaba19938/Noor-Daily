@@ -542,4 +542,51 @@ class StringsEn extends Strings {
 
   @override
   String get sourcesVoice => 'Tarjumah and tafsir read aloud';
+
+  @override
+  String updateDownloading(String version) {
+    return 'Downloading version $version';
+  }
+
+  @override
+  String updatePercent(int percent, int size) {
+    return '$percent% of $size MB. Keep the app open.';
+  }
+
+  @override
+  String get updateStop => 'Stop';
+
+  @override
+  String updateReady(String version) {
+    return 'Version $version is ready';
+  }
+
+  @override
+  String get updateReadyBody =>
+      'Tap Install, then confirm. The first time, Android asks you to allow Noor Daily to install apps.';
+
+  @override
+  String get updateInstall => 'Install';
+
+  @override
+  String get updateBroken =>
+      'The download stopped. Are you connected to the internet? It goes on where it ended.';
+
+  @override
+  String get updateContinue => 'Continue download';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get dark => 'Dark';
+
+  @override
+  String get light => 'Light';
+
+  @override
+  String get darkMode => 'Dark mode';
+
+  @override
+  String get lightMode => 'Light mode';
 }

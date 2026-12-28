@@ -104,12 +104,17 @@ class _Tab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.text : AppColors.night;
+    final color = selected ? AppColors.onColour : AppColors.night;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Semantics(
       button: true,
       selected: selected,
       child: Material(
-        color: selected ? AppColors.night : Colors.transparent,
+        color: !selected
+            ? Colors.transparent
+            : dark
+            ? AppColors.night
+            : AppColors.tealDeep,
         shape: const StadiumBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
